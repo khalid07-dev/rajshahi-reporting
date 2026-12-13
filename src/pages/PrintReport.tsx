@@ -9,13 +9,13 @@ import { MONTHS_BN, periodLabelBn, toBn } from "../lib/bn";
 import ReportDocument from "../components/ReportDocument";
 import { thanaName } from "../lib/thanas";
 
-const PAGE_STEPS: number[][] = [[1, 2], [3, 4], [5, 6], [7, 8]];
+const PAGE_STEPS: number[][] = [[1], [2], [3], [4], [5], [6], [7], [8]];
 
 function PrintFooter({ left, page }: { left: string; page: number }) {
   return (
     <div className="print-footer">
       <span>{left}</span>
-      <span>পৃষ্ঠা {toBn(page)} / {toBn(4)}</span>
+      <span>পৃষ্ঠা {toBn(page)} / {toBn(8)}</span>
     </div>
   );
 }
@@ -127,11 +127,11 @@ export default function PrintReport() {
           <Printer size={16} /> প্রিন্ট / PDF সংরক্ষণ করুন
         </button>
         <p className="text-[13.5px] text-slate-600">
-          প্রিন্ট ডায়ালগে Paper size: <b>A4</b>, Margins: <b>Default</b>, "Background graphics" চালু রাখুন। এপিঠ-ওপিঠ ছাপার জন্য ৪ পেজের PDF হবে।
+          প্রিন্ট ডায়ালগে Paper size: <b>A4</b>, Margins: <b>Default</b>, "Background graphics" চালু রাখুন। PDF হবে ৮ পেজের — এপিঠ-ওপিঠ ছাপালে ৪টি A4 কাগজ লাগবে।
         </p>
       </div>
 
-      {/* প্রিন্ট এলাকা — ৪টি A4 পেজ */}
+      {/* প্রিন্ট এলাকা — ৮টি A4 পেজ (মূল রিপোর্টের ৮ পেজ, প্রতি পেজে ১ ধাপ) */}
       <div className="print-area">
         {PAGE_STEPS.map((steps, i) => (
           <div key={i} className="print-page">

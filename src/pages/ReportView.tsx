@@ -117,7 +117,7 @@ export default function ReportView() {
         </div>
         <div className="flex gap-2">
           <Link to={`/print/report/${report.id}`} className="flex items-center gap-1.5 rounded-lg bg-pine-700 text-white px-4 py-2 text-[14px] font-semibold">
-            <Printer size={15} /> PDF / প্রিন্ট (A4, ৪ পেজ)
+            <Printer size={15} /> PDF / প্রিন্ট (A4, ৮ পেজ)
           </Link>
           {(report.status === "draft" || report.status === "needs_revision") && thana && (
             <Link to={`/reports/${report.id}/edit`} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-[14px] font-semibold">সম্পাদনা করুন</Link>

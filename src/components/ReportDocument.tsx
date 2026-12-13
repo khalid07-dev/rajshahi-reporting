@@ -20,7 +20,7 @@ export interface ReportDocumentProps {
   amirComment?: string | null;
   signatureName?: string | null;
   signatureDate?: string | null;
-  /** শুধু এই ধাপগুলো দেখাবে (প্রিন্টে ৪ পেজে ভাগ করতে)। */
+  /** শুধু এই ধাপগুলো দেখাবে (প্রিন্টে ৮ পেজে ভাগ করতে)। */
   steps?: number[];
   compact?: boolean;
   comments?: FieldCommentRow[];

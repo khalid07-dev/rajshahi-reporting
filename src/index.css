@@ -1,3 +1,8 @@
+@import "@fontsource/noto-serif-bengali/400.css";
+@import "@fontsource/noto-serif-bengali/500.css";
+@import "@fontsource/noto-serif-bengali/600.css";
+@import "@fontsource/noto-serif-bengali/700.css";
+@import "@fontsource/noto-serif-bengali/800.css";
 @import "tailwindcss";
 @theme {
   --font-sans: "Noto Serif Bengali", "Tiro Bangla", Georgia, serif;
@@ -34,30 +39,30 @@ input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
-/* ---------- প্রিন্ট (A4, ৪ পেজ) ---------- */
+/* ---------- প্রিন্ট (A4, ৮ পেজ — মূল রিপোর্টের ৮ পেজ, এপিঠ-ওপিঠে ৪ কাগজ) ---------- */
 @media print {
-  @page { size: A4; margin: 10mm 9mm; }
+  @page { size: A4; margin: 12mm 10mm; }
   html, body { background: #fff !important; overflow: visible !important; }
-  body { font-size: 9pt; line-height: 1.25; color: #000; }
+  body { font-size: 8pt; line-height: 1.2; color: #000; }
   .no-print { display: none !important; }
   .print-area { display: block !important; }
   .print-page { page-break-after: always; }
   .print-page:last-child { page-break-after: auto; }
-  .print-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
-  .print-table th, .print-table td { border: 0.6pt solid #444; padding: 1.2pt 3pt; text-align: center; vertical-align: middle; }
+  .print-table { width: 100%; border-collapse: collapse; font-size: 7pt; }
+  .print-table th, .print-table td { border: 0.6pt solid #444; padding: 0.8pt 2.5pt; text-align: center; vertical-align: middle; line-height: 1.12; }
   .print-table td.lbl, .print-table th.lbl { text-align: left; }
   .print-table th { background: #e8e8e8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: 700; }
   .print-table tr { page-break-inside: avoid; }
-  .print-sec { font-weight: 700; font-size: 9.5pt; margin: 5pt 0 2pt; }
-  .print-note { font-size: 7.5pt; font-style: italic; margin: 1pt 0 3pt; }
+  .print-sec { font-weight: 700; font-size: 8.5pt; margin: 2.5pt 0 1pt; }
+  .print-note { font-size: 7pt; font-style: italic; margin: 0.5pt 0 2pt; }
   .print-h { text-align: center; }
-  .print-h .bismillah { font-size: 9pt; }
-  .print-h h1 { font-size: 12.5pt; margin: 1pt 0; }
-  .print-h h2 { font-size: 10pt; margin: 1pt 0 3pt; }
-  .print-meta { display: flex; justify-content: space-between; font-size: 9pt; border-bottom: 1pt solid #000; padding-bottom: 2pt; margin-bottom: 4pt; }
-  .print-footer { font-size: 7.5pt; color: #444; display: flex; justify-content: space-between; border-top: 0.6pt solid #888; padding-top: 2pt; margin-top: 4pt; }
-  .print-comment { font-size: 8.5pt; line-height: 1.5; white-space: pre-wrap; }
-  .print-sig { display: flex; justify-content: flex-end; margin-top: 14pt; font-size: 9pt; }
+  .print-h .bismillah { font-size: 8.5pt; }
+  .print-h h1 { font-size: 11.5pt; margin: 0.5pt 0; }
+  .print-h h2 { font-size: 9.5pt; margin: 0.5pt 0 2pt; }
+  .print-meta { display: flex; justify-content: space-between; font-size: 8.5pt; border-bottom: 1pt solid #000; padding-bottom: 1.5pt; margin-bottom: 3pt; }
+  .print-footer { font-size: 7pt; color: #444; display: flex; justify-content: space-between; border-top: 0.6pt solid #888; padding-top: 1.5pt; margin-top: 3pt; }
+  .print-comment { font-size: 8pt; line-height: 1.45; white-space: pre-wrap; }
+  .print-sig { display: flex; justify-content: flex-end; margin-top: 10pt; font-size: 8.5pt; }
 }
 @media screen {
   .print-area { display: block; }
