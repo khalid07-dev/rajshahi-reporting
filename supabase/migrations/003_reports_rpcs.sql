@@ -24,7 +24,7 @@ $$;
 
 -- --- থানার একটি রিপোর্ট + তার ঘরগুলো ---
 create or replace function public.get_thana_report(p_token text, p_report_id uuid)
-returns table (report jsonb, values jsonb)
+returns table (report jsonb, "values" jsonb)
 language plpgsql
 security definer
 stable
@@ -132,7 +132,7 @@ begin
   end if;
 
   insert into public.activity_log (actor_type, actor_id, action, report_id, detail)
-  values ('thana', v_code, 'draft_saved', 'খসড়া সংরক্ষণ করা হয়েছে');
+  values ('thana', v_code, 'draft_saved', v_id, 'খসড়া সংরক্ষণ করা হয়েছে');
 
   return query select v_id;
 end;
@@ -170,7 +170,7 @@ begin
   values (p_report_id, null, 'thana', v_action);
 
   insert into public.activity_log (actor_type, actor_id, action, report_id, detail)
-  values ('thana', v_code, v_action, 'রিপোর্ট জমা দেওয়া হয়েছে');
+  values ('thana', v_code, v_action, p_report_id, 'রিপোর্ট জমা দেওয়া হয়েছে');
 end;
 $$;
 
@@ -220,7 +220,7 @@ $$;
 
 -- --- সমষ্টিগত রিপোর্ট (শুধু অনুমোদিত) — নির্দিষ্ট মাসের পরিসরে ---
 create or replace function public.city_report_range(p_year integer, p_month_from integer, p_month_to integer)
-returns table (values jsonb, included jsonb)
+returns table ("values" jsonb, included jsonb)
 language sql
 security definer
 stable
@@ -257,7 +257,7 @@ $$;
 
 -- --- সমষ্টিগত রিপোর্ট — এক মাসের জন্য ---
 create or replace function public.city_report(p_year integer, p_month integer)
-returns table (values jsonb, included jsonb)
+returns table ("values" jsonb, included jsonb)
 language sql
 security definer
 stable
