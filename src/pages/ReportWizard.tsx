@@ -191,24 +191,8 @@ export default function ReportWizard() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-[21px] font-bold text-pine-950 flex flex-wrap items-center gap-2">
-            {report ? "রিপোর্ট সম্পাদনা" : "নতুন রিপোর্ট"} —
-            {!id ? (
-              <>
-                <select value={month} onChange={(e) => changePeriod(year, Number(e.target.value))}
-                  className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[18px] font-bold text-pine-950 focus:outline-none focus:ring-2 focus:ring-pine-600">
-                  {MONTHS_BN.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
-                </select>
-                <select value={year} onChange={(e) => changePeriod(Number(e.target.value), month)}
-                  className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[18px] font-bold text-pine-950 focus:outline-none focus:ring-2 focus:ring-pine-600">
-                  {[new Date().getFullYear() - 1, new Date().getFullYear(), new Date().getFullYear() + 1].map((y) => (
-                    <option key={y} value={y}>{toBn(y)}</option>
-                  ))}
-                </select>
-              </>
-            ) : (
-              <span>{MONTHS_BN[(report?.month ?? month) - 1]} {toBn(meta.year)}</span>
-            )}
+          <h1 className="text-[21px] font-bold text-pine-950">
+            {report ? "রিপোর্ট সম্পাদনা" : "নতুন রিপোর্ট"} — {MONTHS_BN[(report?.month ?? month) - 1]} {toBn(meta.year)}
           </h1>
           <p className="text-[13.5px] text-slate-500">{thana.name} • খসড়া প্রতি ৩০ সেকেন্ডে অটো-সেভ হয়</p>
         </div>
