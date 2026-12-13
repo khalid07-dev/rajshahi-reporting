@@ -364,22 +364,6 @@ export default function CityReport({ kind }: { kind: CityKind }) {
           )}
           {admin && !editing && editMsg && <p className="text-[13.5px] font-semibold text-pine-800">{editMsg}</p>}
 
-          {/* মহানগরী আমীরের মন্তব্য (অ্যাডমিন লিখবে, PDF-এ যাবে) */}
-          {admin && (
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
-              <h2 className="text-[15px] font-bold text-pine-900">মহানগরী আমীরের মন্তব্য (PDF-এ ছাপা হবে)</h2>
-              <textarea value={cityComment} onChange={(e) => saveCityMeta("rr_city_comment", e.target.value)} rows={3}
-                placeholder="মহানগরী রিপোর্টের জন্য আমীরের মন্তব্য লিখুন…"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-[14.5px] focus:outline-none focus:ring-2 focus:ring-pine-600" />
-              <div className="grid gap-3 sm:grid-cols-2">
-                <input value={citySigner} onChange={(e) => saveCityMeta("rr_city_signer", e.target.value)} placeholder="স্বাক্ষর (নাম)"
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-[14.5px] focus:outline-none focus:ring-2 focus:ring-pine-600" />
-                <input type="date" value={cityDate} onChange={(e) => saveCityMeta("rr_city_date", e.target.value)}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-[14.5px] focus:outline-none focus:ring-2 focus:ring-pine-600" />
-              </div>
-            </div>
-          )}
-
           {admin && values && (
             <ReportDocument
               periodType={periodType}
@@ -399,6 +383,22 @@ export default function CityReport({ kind }: { kind: CityKind }) {
               highlightKeys={adjustedKeys}
             />
           )}
+          {/* মহানগরী আমীরের মন্তব্য (অ্যাডমিন লিখবে, PDF-এ যাবে) */}
+          {admin && (
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+              <h2 className="text-[15px] font-bold text-pine-900">মহানগরী আমীরের মন্তব্য (PDF-এ ছাপা হবে)</h2>
+              <textarea value={cityComment} onChange={(e) => saveCityMeta("rr_city_comment", e.target.value)} rows={3}
+                placeholder="মহানগরী রিপোর্টের জন্য আমীরের মন্তব্য লিখুন…"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-[14.5px] focus:outline-none focus:ring-2 focus:ring-pine-600" />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <input value={citySigner} onChange={(e) => saveCityMeta("rr_city_signer", e.target.value)} placeholder="স্বাক্ষর (নাম)"
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-[14.5px] focus:outline-none focus:ring-2 focus:ring-pine-600" />
+                <input type="date" value={cityDate} onChange={(e) => saveCityMeta("rr_city_date", e.target.value)}
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-[14.5px] focus:outline-none focus:ring-2 focus:ring-pine-600" />
+              </div>
+            </div>
+          )}
+
           {thanaUser && (
             <p className="rounded-xl border border-slate-200 bg-white p-4 text-[14.5px] text-slate-600 shadow-sm">
               মহানগরীর সমষ্টিগত সংখ্যা শুধু অ্যাডমিনরা দেখতে পারেন। থানা হিসেবে আপনি শুধু নিজের থানার অন্তর্ভুক্তির অবস্থা দেখতে পাবেন (উপরে)।

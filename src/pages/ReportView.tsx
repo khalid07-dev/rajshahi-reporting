@@ -36,28 +36,34 @@ export default function ReportView() {
   useEffect(() => {
     if (!id || !user) return;
     setLoading(true);
+    setError("");
     (async () => {
-      try {
-        if (admin) {
-          const r = await fetchReportAdmin(id);
-          if (!r) { setError("রিপোর্ট পাওয়া যায়নি।"); return; }
-          setReport(r);
-          setValues(await fetchReportValuesAdmin(id));
-        } else if (thana) {
-          const res = await fetchMyReport(thana.token, id);
-          if (!res) { setError("রিপোর্ট পাওয়া যায়নি।"); return; }
-          setReport(res.report);
-          setValues(res.values);
+      // সেশন তৈরি হতে একটু দেরি হলে প্রথম চেষ্টা ব্যর্থ হতে পারে — একবার আবার চেষ্টা
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          if (admin) {
+            const r = await fetchReportAdmin(id);
+            if (!r) { setError("রিপোর্ট পাওয়া যায়নি।"); return; }
+            setReport(r);
+            setValues(await fetchReportValuesAdmin(id));
+          } else if (thana) {
+            const res = await fetchMyReport(thana.token, id);
+            if (!res) { setError("রিপোর্ট পাওয়া যায়নি।"); return; }
+            setReport(res.report);
+            setValues(res.values);
+          }
+          try {
+            const [rv, fc] = await Promise.all([fetchReviews(id), fetchFieldComments(id)]);
+            setReviews(rv);
+            setFieldComments(fc);
+          } catch { /* মন্তব্য না এলেও রিপোর্ট দেখাবে */ }
+          return;
+        } catch {
+          if (attempt === 0) await new Promise((res) => setTimeout(res, 900));
         }
-        const [rv, fc] = await Promise.all([fetchReviews(id), fetchFieldComments(id)]);
-        setReviews(rv);
-        setFieldComments(fc);
-      } catch {
-        setError("রিপোর্ট লোড করা যায়নি।");
-      } finally {
-        setLoading(false);
       }
-    })();
+      setError("রিপোর্ট লোড করা যায়নি।");
+    })().finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, user?.kind]);
 
