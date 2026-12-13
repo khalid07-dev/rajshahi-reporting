@@ -90,13 +90,14 @@ export function splitSlash(s: string | null | undefined): (number | null)[] {
   });
 }
 
-/** দুটি স্ল্যাশ-মান অংশ-অনুযায়ী যোগ করে ("৩২৯/২২৫/১৪৭" + "১০/২০/৩০" = "৩৩৯/২৪৫/১৭৭")। */
+/** দুটি স্ল্যাশ-মান অংশ-অনুযায়ী যোগ করে ("৩২৯/২২৫/১৪৭" + "১০/২০/৩০" = "৩৩৯/২৪৫/১৭৭")।
+ *  কোনো সংখ্যা-অংশই না থাকলে (শুধু লেখা) null — SQL-এর sum_slash-এর মতোই। */
 export function sumSlashValues(values: (string | null | undefined)[]): string | null {
   let parts: (number | null)[] = [];
   let any = false;
   for (const v of values) {
     const sp = splitSlash(v);
-    if (sp.length === 0) continue;
+    if (sp.length === 0 || sp.every((x) => x === null)) continue;
     any = true;
     const len = Math.max(parts.length, sp.length);
     const next: (number | null)[] = [];
