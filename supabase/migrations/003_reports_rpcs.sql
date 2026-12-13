@@ -108,7 +108,7 @@ begin
     updated_at = now()
   where id = v_id;
 
-  delete from public.report_values where report_id = v_id;
+  delete from public.report_values where report_values.report_id = v_id;
 
   if p_values is not null and jsonb_typeof(p_values) = 'array' then
     for v_elem in select * from jsonb_array_elements(p_values) loop
