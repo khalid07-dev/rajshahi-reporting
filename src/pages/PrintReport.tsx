@@ -72,7 +72,7 @@ export default function PrintReport() {
           const th = thanas.reduce((s, x) => s + (x.target_half_yearly ?? 0), 0);
           setMeta({
             periodType: kind === "half_yearly" ? "half_yearly" : kind === "annual" ? "annual" : "monthly",
-            periodText: kind === "monthly" ? MONTHS_BN[f - 1] : kind === "half_yearly" ? "জানুয়ারি–জুন" : "জানুয়ারি–ডিসেম্বর",
+            periodText: kind === "monthly" ? MONTHS_BN[f - 1] : kind === "half_yearly" ? (f === 1 ? "জানুয়ারি–জুন" : "জুলাই–ডিসেম্বর") : "জানুয়ারি–ডিসেম্বর",
             yearNum: y, orgName: "রাজশাহী মহানগরী", amirName: null,
             population: pop || null, targetAnnual: ta || null, targetHalfYearly: th || null,
             amirComment: localStorage.getItem("rr_city_comment") || null,
