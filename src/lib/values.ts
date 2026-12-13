@@ -16,7 +16,7 @@ export function emptyValue(): FieldValue {
 
 export function isEmptyValue(v: FieldValue | undefined): boolean {
   if (!v) return true;
-  return v.num === null && v.m === null && v.f === null && (v.text === null || v.text === undefined || v.text.trim() === "");
+  return (v.num === null || v.num === undefined) && (v.m === null || v.m === undefined) && (v.f === null || v.f === undefined) && (v.text === null || v.text === undefined || v.text.trim() === "");
 }
 
 /** একটি ঘরের সংখ্যা-মান (number/decimal/pair-এর মোট)। */

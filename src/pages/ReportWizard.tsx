@@ -66,7 +66,7 @@ export default function ReportWizard() {
             signature_name: res.report.signature_name, signature_date: res.report.signature_date,
           });
           setValues(res.values);
-          return fetchFieldComments(id).then(setComments).catch(() => undefined);
+          return fetchFieldComments(id, thana.token).then(setComments).catch(() => undefined);
         })
         .catch(() => setNotice("রিপোর্ট লোড করা যায়নি।"))
         .finally(() => setLoading(false));
@@ -164,6 +164,13 @@ export default function ReportWizard() {
 
   async function handleSubmit() {
     if (!thana) return;
+    const filledCount = Object.values(values).filter((v) => v && (v.num != null || v.m != null || v.f != null || (v.text != null && v.text.trim() !== ""))).length;
+    if (filledCount === 0) {
+      setNotice("একটাও ঘর পূরণ হয়নি — খালি রিপোর্ট জমা দেওয়া যাবে না।");
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    if (!window.confirm("রিপোর্ট জমা দিলে অ্যাডমিন ফেরত না পাঠানো পর্যন্ত আর সম্পাদনা করা যাবে না। জমা দেবেন?")) return;
     const issues = validateValues(values);
     if (issues.length > 0) {
       const map: Record<string, string> = {};

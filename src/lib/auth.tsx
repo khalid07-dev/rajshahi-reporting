@@ -106,7 +106,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) return { ok: false, error: "লগইন করা যায়নি, পরে আবার চেষ্টা করুন।" };
     const row = (data as { ok: boolean; token: string | null; must_change_password: boolean; message: string }[])[0];
     if (!row?.ok || !row.token) {
-      await supabase.rpc("log_activity", { p_actor_type: "thana", p_actor_id: code, p_action: "login_failed", p_report_id: null, p_detail: "ভুল পাসওয়ার্ড" }).then(() => undefined, () => undefined);
       return { ok: false, error: row?.message || "থানা কোড বা পাসওয়ার্ড ভুল।" };
     }
     localStorage.setItem(THANA_TOKEN_KEY, row.token);
@@ -121,6 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function logout() {
     if (user?.kind === "admin" && supabase) await supabase.auth.signOut();
+    if (user?.kind === "thana" && supabase) await supabase.rpc("thana_logout", { p_token: user.token }).then(() => undefined, () => undefined);
     localStorage.removeItem(THANA_TOKEN_KEY);
     localStorage.removeItem(THANA_CODE_KEY);
     setUser(null);

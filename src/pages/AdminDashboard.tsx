@@ -48,7 +48,7 @@ export default function AdminDashboard() {
     .filter((r) => (query ? THANAS.find((t) => t.code === r.thana_code)?.name.includes(query) : true))
     .sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status) || a.thana_code.localeCompare(b.thana_code));
 
-  const years = [now.getFullYear(), now.getFullYear() - 1, now.getFullYear() - 2];
+  const years = Array.from({ length: 9 }, (_, i) => now.getFullYear() + 1 - i);
 
   return (
     <div className="space-y-5">

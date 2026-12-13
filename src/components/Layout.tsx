@@ -57,7 +57,10 @@ export default function Layout() {
             <nav className="flex flex-wrap gap-1 pb-3">
               <NavLink to="/" className={navCls}><Home size={16} /> ড্যাশবোর্ড</NavLink>
               {user.kind === "thana" && (
-                <NavLink to="/reports/new" className={navCls}><FileText size={16} /> নতুন রিপোর্ট</NavLink>
+                <>
+                  <NavLink to="/reports/new" className={navCls}><FileText size={16} /> নতুন রিপোর্ট</NavLink>
+                  <NavLink to="/city" className={navCls}><BarChart3 size={16} /> মহানগরী রিপোর্ট</NavLink>
+                </>
               )}
               {admin && (
                 <>

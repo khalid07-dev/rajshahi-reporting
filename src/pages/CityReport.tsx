@@ -216,7 +216,7 @@ export default function CityReport({ kind }: { kind: CityKind }) {
       : "জানুয়ারি–ডিসেম্বর";
   const periodType = kind === "monthly" ? "monthly" : kind === "half_yearly" ? "half_yearly" : "annual";
   const title = kind === "monthly" ? "মহানগরী মাসিক রিপোর্ট" : kind === "half_yearly" ? "ষান্মাসিক রিপোর্ট" : "বার্ষিক রিপোর্ট";
-  const years = [now.getFullYear(), now.getFullYear() - 1, now.getFullYear() - 2];
+  const years = Array.from({ length: 9 }, (_, i) => now.getFullYear() + 1 - i);
 
   function saveCityMeta(key: string, value: string) {
     localStorage.setItem(key, value);
@@ -231,17 +231,17 @@ export default function CityReport({ kind }: { kind: CityKind }) {
         <h1 className="text-[22px] font-bold text-pine-950">{title}</h1>
         <div className="flex flex-wrap gap-2">
           {kind === "monthly" && (
-            <select value={month} onChange={(e) => setMonth(Number(e.target.value))} className="rounded-lg border border-slate-300 px-3 py-2 text-[14.5px] bg-white">
+            <select value={month} disabled={editing} onChange={(e) => setMonth(Number(e.target.value))} className="rounded-lg border border-slate-300 px-3 py-2 text-[14.5px] bg-white">
               {MONTHS_BN.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
             </select>
           )}
           {kind === "half_yearly" && (
-            <select value={half} onChange={(e) => setHalf(Number(e.target.value))} className="rounded-lg border border-slate-300 px-3 py-2 text-[14.5px] bg-white">
+            <select value={half} disabled={editing} onChange={(e) => setHalf(Number(e.target.value))} className="rounded-lg border border-slate-300 px-3 py-2 text-[14.5px] bg-white">
               <option value={1}>জানুয়ারি–জুন</option>
               <option value={2}>জুলাই–ডিসেম্বর</option>
             </select>
           )}
-          <select value={year} onChange={(e) => setYear(Number(e.target.value))} className="rounded-lg border border-slate-300 px-3 py-2 text-[14.5px] bg-white">
+          <select value={year} disabled={editing} onChange={(e) => setYear(Number(e.target.value))} className="rounded-lg border border-slate-300 px-3 py-2 text-[14.5px] bg-white">
             {years.map((y) => <option key={y} value={y}>{toBn(y)}</option>)}
           </select>
           {admin && !editing && (

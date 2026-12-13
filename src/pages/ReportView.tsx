@@ -53,7 +53,7 @@ export default function ReportView() {
             setValues(res.values);
           }
           try {
-            const [rv, fc] = await Promise.all([fetchReviews(id), fetchFieldComments(id)]);
+            const [rv, fc] = await Promise.all([fetchReviews(id, thana?.token), fetchFieldComments(id, thana?.token)]);
             setReviews(rv);
             setFieldComments(fc);
           } catch { /* মন্তব্য না এলেও রিপোর্ট দেখাবে */ }

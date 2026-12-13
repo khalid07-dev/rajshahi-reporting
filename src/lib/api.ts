@@ -145,7 +145,7 @@ export async function fetchReportAdmin(id: string): Promise<ReportRow | null> {
 
 export async function fetchReportValuesAdmin(reportId: string): Promise<ReportValues> {
   const sb = mustSupabase();
-  const { data, error } = await sb.from("report_values").select("*").eq("report_id", reportId);
+  const { data, error } = await sb.from("report_values").select("*").eq("report_id", reportId).range(0, 4999);
   if (error) throw error;
   return valuesFromRows((data ?? []) as never);
 }
@@ -214,16 +214,27 @@ export async function adminReview(
   if (e3) throw e3;
 }
 
-export async function fetchReviews(reportId: string): Promise<ReviewRow[]> {
+// থানা নিজের রিপোর্টের মন্তব্য টোকেন-RPC দিয়ে পড়ে (টেবিলে সরাসরি অ্যাক্সেস নেই)
+export async function fetchMyFeedback(token: string, reportId: string): Promise<{ reviews: ReviewRow[]; fields: FieldCommentRow[] }> {
   const sb = mustSupabase();
-  const { data, error } = await sb.from("report_reviews").select("*").eq("report_id", reportId).order("created_at", { ascending: false });
+  const { data, error } = await sb.rpc("get_my_report_feedback", { p_token: token, p_report_id: reportId });
+  if (error) throw error;
+  const row = (data as { reviews: ReviewRow[]; comments: FieldCommentRow[] }[])[0];
+  return { reviews: row?.reviews ?? [], fields: row?.comments ?? [] };
+}
+
+export async function fetchReviews(reportId: string, thanaToken?: string): Promise<ReviewRow[]> {
+  if (thanaToken) return (await fetchMyFeedback(thanaToken, reportId)).reviews;
+  const sb = mustSupabase();
+  const { data, error } = await sb.from("report_reviews").select("*").eq("report_id", reportId).order("created_at", { ascending: false }).range(0, 999);
   if (error) throw error;
   return (data ?? []) as ReviewRow[];
 }
 
-export async function fetchFieldComments(reportId: string): Promise<FieldCommentRow[]> {
+export async function fetchFieldComments(reportId: string, thanaToken?: string): Promise<FieldCommentRow[]> {
+  if (thanaToken) return (await fetchMyFeedback(thanaToken, reportId)).fields;
   const sb = mustSupabase();
-  const { data, error } = await sb.from("field_comments").select("*").eq("report_id", reportId).order("created_at", { ascending: false });
+  const { data, error } = await sb.from("field_comments").select("*").eq("report_id", reportId).order("created_at", { ascending: false }).range(0, 4999);
   if (error) throw error;
   return (data ?? []) as FieldCommentRow[];
 }

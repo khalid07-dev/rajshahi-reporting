@@ -41,8 +41,10 @@ export default function ThanaDashboard() {
       setOpenComments((o) => { const n = { ...o }; delete n[reportId]; return n; });
       return;
     }
-    const [reviews, fields] = await Promise.all([fetchReviews(reportId), fetchFieldComments(reportId)]);
-    setOpenComments((o) => ({ ...o, [reportId]: { reviews, fields } }));
+    try {
+      const [reviews, fields] = await Promise.all([fetchReviews(reportId, thana?.token), fetchFieldComments(reportId, thana?.token)]);
+      setOpenComments((o) => ({ ...o, [reportId]: { reviews, fields } }));
+    } catch { /* মন্তব্য লোড না হলে পরে আবার চেষ্টা করা যাবে */ }
   }
 
   return (

@@ -4,6 +4,8 @@ import { isSuperAdmin, useAuth, generateTempPassword } from "../lib/auth";
 import { fetchPasswordAudit, fetchThanas, generateThanaPassword, updateThana, type PasswordAuditRow, type ThanaRow } from "../lib/api";
 import { formatDateBn, toBn } from "../lib/bn";
 import { THANAS } from "../lib/thanas";
+const numOrNull = (v: string) => { const t = v.trim().replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))); return t === "" ? null : Number(t); };
+
 
 export default function ThanaManage() {
   const { user } = useAuth();
@@ -43,16 +45,16 @@ export default function ThanaManage() {
     try {
       await updateThana(editing.code, {
         amir_name: editForm.amir_name.trim() || null,
-        population: editForm.population.trim() === "" ? null : Number(editForm.population),
-        target_annual: editForm.target_annual.trim() === "" ? null : Number(editForm.target_annual),
-        target_half_yearly: editForm.target_half_yearly.trim() === "" ? null : Number(editForm.target_half_yearly),
+        population: numOrNull(editForm.population),
+        target_annual: numOrNull(editForm.target_annual),
+        target_half_yearly: numOrNull(editForm.target_half_yearly),
       });
       setThanas((ts) => ts.map((t) => (t.code === editing.code ? {
         ...t,
         amir_name: editForm.amir_name.trim() || null,
-        population: editForm.population.trim() === "" ? null : Number(editForm.population),
-        target_annual: editForm.target_annual.trim() === "" ? null : Number(editForm.target_annual),
-        target_half_yearly: editForm.target_half_yearly.trim() === "" ? null : Number(editForm.target_half_yearly),
+        population: numOrNull(editForm.population),
+        target_annual: numOrNull(editForm.target_annual),
+        target_half_yearly: numOrNull(editForm.target_half_yearly),
       } : t)));
       setEditing(null);
       setNotice("থানার তথ্য সংরক্ষণ হয়েছে।");

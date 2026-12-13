@@ -4,7 +4,7 @@ import { STEPS, TOTAL_DAWAT_KEY } from "../lib/fields";
 import type { CellDef } from "../lib/fields";
 import type { FieldValue, ReportValues } from "../lib/values";
 import { cellTotal, withAutos } from "../lib/values";
-import { formatDateBn, reportTitleBn, toBn } from "../lib/bn";
+import { formatDateBn, toBn } from "../lib/bn";
 import ReportTable from "./ReportTable";
 import type { FieldCommentRow } from "../lib/api";
 
@@ -35,7 +35,7 @@ export interface ReportDocumentProps {
 }
 
 export default function ReportDocument({
-  periodType, periodText, year, orgName, amirName, population, targetAnnual, targetHalfYearly,
+  periodText, year, orgName, amirName, population, targetAnnual, targetHalfYearly,
   values, amirComment, signatureName, signatureDate, steps, compact, comments, showHeader = true,
   onChange, editableCell, highlightKeys,
 }: ReportDocumentProps) {
@@ -50,7 +50,7 @@ export default function ReportDocument({
           <p className={compact ? "bismillah" : "text-[15px]"}>বিসমিল্লাহির রাহমানির রাহিম</p>
           <h1 className={compact ? "" : "text-[22px] font-bold text-pine-950"}>জেলা/মহানগরী সংগঠনের</h1>
           <h2 className={compact ? "" : "text-[17px] font-semibold text-pine-800"}>
-            মাসিক/ত্রৈমাসিক/ষান্মাসিক/নয় মাসিক/{reportTitleBn(periodType)}
+            মাসিক/ত্রৈমাসিক/ষান্মাসিক/নয় মাসিক/বার্ষিক রিপোর্ট
           </h2>
           {!compact && (
             <div className="mt-2 flex flex-wrap justify-between gap-2 text-left text-[15px]">
