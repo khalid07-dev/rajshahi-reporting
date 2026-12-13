@@ -41,7 +41,7 @@ export function cellDisplay(cell: CellDef, values: ReportValues): string {
   if (!v) return "—";
   if (cell.type === "number" || cell.type === "decimal") return v.num === null || v.num === undefined ? "—" : toBn(v.num);
   if (cell.type === "pair") return pairDisplay(v);
-  return v.text && v.text.trim() !== "" ? v.text : "—";
+  return v.text && v.text.trim() !== "" ? toBn(v.text) : "—";
 }
 
 function NumberInput({ value, onChange, error }: { value: number | null | undefined; onChange: (n: number | null) => void; error?: string }) {
