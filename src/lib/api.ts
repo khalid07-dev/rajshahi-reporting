@@ -1,0 +1,299 @@
+// ডেটা স্তর: Supabase টেবিল ও RPC-এর সাথে যোগাযোগ।
+// অ্যাডমিন সরাসরি টেবিল পড়ে (RLS: authenticated + রোল); থানা সব কাজ
+// SECURITY DEFINER RPC দিয়ে করে (টোকেন দিয়ে যাচাই), যাতে এক থানা অন্য
+// থানার রিপোর্ট কখনো দেখতে না পারে।
+import { supabase } from "./supabase";
+import type { ReportValues } from "./values";
+import { valuesFromRows, valuesToRows } from "./values";
+
+export type ReportStatus = "draft" | "submitted" | "under_review" | "needs_revision" | "approved";
+
+export interface ReportRow {
+  id: string;
+  thana_code: string;
+  year: number;
+  month: number;
+  period_type: string;
+  status: ReportStatus;
+  period_label: string | null;
+  amir_name: string | null;
+  population: number | null;
+  target_annual: number | null;
+  target_half_yearly: number | null;
+  amir_comment: string | null;
+  signature_name: string | null;
+  signature_date: string | null;
+  submitted_at: string | null;
+  reviewed_at: string | null;
+  reviewed_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ReportMeta {
+  period_label: string | null;
+  year: number;
+  amir_name: string | null;
+  population: number | null;
+  target_annual: number | null;
+  target_half_yearly: number | null;
+  amir_comment: string | null;
+  signature_name: string | null;
+  signature_date: string | null;
+}
+
+export interface ReviewRow {
+  id: string;
+  report_id: string;
+  reviewer_id: string | null;
+  reviewer_role: string | null;
+  action: string;
+  comment: string | null;
+  created_at: string;
+}
+
+export interface FieldCommentRow {
+  id: string;
+  report_id: string;
+  field_key: string;
+  reviewer_id: string | null;
+  comment: string;
+  resolved: boolean;
+  created_at: string;
+}
+
+export interface ThanaRow {
+  code: string;
+  name: string;
+  amir_name: string | null;
+  population: number | null;
+  target_annual: number | null;
+  target_half_yearly: number | null;
+  is_active: boolean;
+}
+
+export interface PasswordAuditRow {
+  id: string;
+  thana_code: string | null;
+  generated_by: string | null;
+  generated_at: string;
+  scope: string;
+}
+
+export interface ActivityRow {
+  id: string;
+  actor_type: string;
+  actor_id: string | null;
+  action: string;
+  report_id: string | null;
+  detail: string | null;
+  created_at: string;
+}
+
+export interface CityAggregate {
+  values: ReportValues;
+  included: { thana_code: string; year: number; month: number }[];
+}
+
+function mustSupabase() {
+  if (!supabase) throw new Error("Supabase সংযোগ সেটআপ হয়নি।");
+  return supabase;
+}
+
+// --- থানা মাস্টার ডেটা ---
+export async function fetchThanas(): Promise<ThanaRow[]> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.from("thanas").select("*").order("code");
+  if (error) throw error;
+  return (data ?? []) as ThanaRow[];
+}
+
+export async function updateThana(code: string, patch: Partial<ThanaRow>): Promise<void> {
+  const sb = mustSupabase();
+  const { error } = await sb.from("thanas").update(patch).eq("code", code);
+  if (error) throw error;
+}
+
+// --- রিপোর্ট তালিকা ---
+export interface ReportFilters { year?: number; month?: number; thana_code?: string; status?: string; }
+
+export async function fetchReportsAdmin(f: ReportFilters): Promise<ReportRow[]> {
+  const sb = mustSupabase();
+  let q = sb.from("reports").select("*").order("year", { ascending: false }).order("month", { ascending: false }).order("thana_code");
+  if (f.year) q = q.eq("year", f.year);
+  if (f.month) q = q.eq("month", f.month);
+  if (f.thana_code) q = q.eq("thana_code", f.thana_code);
+  if (f.status) q = q.eq("status", f.status);
+  const { data, error } = await q;
+  if (error) throw error;
+  return (data ?? []) as ReportRow[];
+}
+
+export async function fetchMyReports(token: string): Promise<ReportRow[]> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.rpc("my_thana_reports", { p_token: token });
+  if (error) throw error;
+  return (data ?? []) as ReportRow[];
+}
+
+export async function fetchReportAdmin(id: string): Promise<ReportRow | null> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.from("reports").select("*").eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data as ReportRow | null;
+}
+
+export async function fetchReportValuesAdmin(reportId: string): Promise<ReportValues> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.from("report_values").select("*").eq("report_id", reportId);
+  if (error) throw error;
+  return valuesFromRows((data ?? []) as never);
+}
+
+// --- থানা: নিজের রিপোর্ট পড়া/সেভ/জমা (RPC) ---
+export async function fetchMyReport(token: string, reportId: string): Promise<{ report: ReportRow; values: ReportValues } | null> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.rpc("get_thana_report", { p_token: token, p_report_id: reportId });
+  if (error) throw error;
+  const row = (data as { report: ReportRow; values: unknown }[])[0];
+  if (!row) return null;
+  const raw = (row.values ?? []) as { field_key: string; value_text: string | null; value_num: number | null; value_pair_m: number | null; value_pair_f: number | null }[];
+  return { report: row.report, values: valuesFromRows(raw) };
+}
+
+export async function saveThanaReport(
+  token: string,
+  reportId: string | null,
+  year: number,
+  month: number,
+  meta: ReportMeta,
+  values: ReportValues,
+): Promise<string> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.rpc("save_thana_report", {
+    p_token: token,
+    p_report_id: reportId,
+    p_year: year,
+    p_month: month,
+    p_meta: meta,
+    p_values: valuesToRows(values),
+  });
+  if (error) throw error;
+  const row = (data as { report_id: string }[])[0];
+  if (!row?.report_id) throw new Error("সংরক্ষণ করা যায়নি।");
+  return row.report_id;
+}
+
+export async function submitThanaReport(token: string, reportId: string): Promise<void> {
+  const sb = mustSupabase();
+  const { error } = await sb.rpc("thana_submit_report", { p_token: token, p_report_id: reportId });
+  if (error) throw error;
+}
+
+export async function changeThanaPassword(token: string, oldPassword: string, newPassword: string): Promise<{ ok: boolean; error?: string }> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.rpc("thana_change_password", { p_token: token, p_old_password: oldPassword, p_new_password: newPassword });
+  if (error) return { ok: false, error: "পাসওয়ার্ড বদলানো যায়নি।" };
+  const row = (data as { ok: boolean; message: string }[])[0];
+  return { ok: row?.ok ?? false, error: row?.ok ? undefined : row?.message };
+}
+
+// --- অ্যাডমিন: যাচাই/অনুমোদন/ফেরত ---
+export async function adminReview(
+  reportId: string,
+  action: "under_review" | "approved" | "returned",
+  comment: string,
+  fieldComments: { field_key: string; comment: string }[],
+  reviewerId: string,
+): Promise<void> {
+  const sb = mustSupabase();
+  const status: ReportStatus = action === "approved" ? "approved" : action === "returned" ? "needs_revision" : "under_review";
+  const { error: e1 } = await sb.from("report_reviews").insert({
+    report_id: reportId, reviewer_id: reviewerId, reviewer_role: "admin", action, comment: comment || null,
+  });
+  if (e1) throw e1;
+  if (fieldComments.length > 0) {
+    const { error: e2 } = await sb.from("field_comments").insert(
+      fieldComments.map((fc) => ({ report_id: reportId, field_key: fc.field_key, reviewer_id: reviewerId, comment: fc.comment, resolved: false })),
+    );
+    if (e2) throw e2;
+  }
+  const { error: e3 } = await sb.from("reports").update({ status, reviewed_at: new Date().toISOString(), reviewed_by: reviewerId }).eq("id", reportId);
+  if (e3) throw e3;
+}
+
+export async function fetchReviews(reportId: string): Promise<ReviewRow[]> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.from("report_reviews").select("*").eq("report_id", reportId).order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as ReviewRow[];
+}
+
+export async function fetchFieldComments(reportId: string): Promise<FieldCommentRow[]> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.from("field_comments").select("*").eq("report_id", reportId).order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as FieldCommentRow[];
+}
+
+export async function resolveFieldComment(id: string): Promise<void> {
+  const sb = mustSupabase();
+  const { error } = await sb.from("field_comments").update({ resolved: true }).eq("id", id);
+  if (error) throw error;
+}
+
+// --- সমষ্টিগত রিপোর্ট (শুধু অনুমোদিত) ---
+export async function fetchCityAggregate(year: number, monthFrom: number, monthTo: number): Promise<CityAggregate> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.rpc("city_report_range", { p_year: year, p_month_from: monthFrom, p_month_to: monthTo });
+  if (error) throw error;
+  const row = (data as { values: unknown; included: unknown }[])[0];
+  const raw = (row?.values ?? []) as { field_key: string; value_text: string | null; value_num: number | null; value_pair_m: number | null; value_pair_f: number | null }[];
+  return {
+    values: valuesFromRows(raw),
+    included: (row?.included ?? []) as CityAggregate["included"],
+  };
+}
+
+// --- পাসওয়ার্ড জেনারেট (শুধু সুপার অ্যাডমিন) ---
+export async function generateThanaPassword(code: string | null, plain: string): Promise<void> {
+  const sb = mustSupabase();
+  const { error } = await sb.rpc("admin_generate_thana_password", { p_code: code, p_plain: plain });
+  if (error) throw error;
+}
+
+export async function fetchPasswordAudit(): Promise<PasswordAuditRow[]> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.from("password_audit").select("*").order("generated_at", { ascending: false }).limit(100);
+  if (error) throw error;
+  return (data ?? []) as PasswordAuditRow[];
+}
+
+export async function fetchActivityLog(limit = 100): Promise<ActivityRow[]> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.from("activity_log").select("*").order("created_at", { ascending: false }).limit(limit);
+  if (error) throw error;
+  return (data ?? []) as ActivityRow[];
+}
+
+// --- অ্যাডমিন রোল ব্যবস্থাপনা (সুপার অ্যাডমিন) ---
+export async function listAdminRoles(): Promise<{ user_id: string; email: string; role: string }[]> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.rpc("admin_list_roles");
+  if (error) throw error;
+  return (data ?? []) as { user_id: string; email: string; role: string }[];
+}
+
+export async function setAdminRole(email: string, role: "super_admin" | "admin"): Promise<{ ok: boolean; error?: string }> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.rpc("admin_set_role", { p_email: email.trim(), p_role: role });
+  if (error) return { ok: false, error: "রোল দেওয়া যায়নি।" };
+  const row = (data as { ok: boolean; message: string }[])[0];
+  return { ok: row?.ok ?? false, error: row?.ok ? undefined : row?.message };
+}
+
+export async function removeAdminRole(email: string): Promise<void> {
+  const sb = mustSupabase();
+  const { error } = await sb.rpc("admin_remove_role", { p_email: email.trim() });
+  if (error) throw error;
+}
