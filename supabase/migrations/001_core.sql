@@ -3,6 +3,15 @@
 
 create extension if not exists pgcrypto;
 
+-- --- অ্যাডমিন রোল (Supabase Auth ব্যবহারকারী) ---
+-- সতর্কতা: এই টেবিলটি হেল্পার ফাংশনের (is_admin/is_super_admin) আগে তৈরি করতে হবে,
+-- কারণ LANGUAGE SQL ফাংশন তৈরির সময় PostgreSQL রেফার করা টেবিল যাচাই করে।
+create table if not exists public.user_roles (
+  user_id uuid primary key,
+  role text not null check (role in ('super_admin', 'admin')),
+  created_at timestamptz not null default now()
+);
+
 -- --- রোল যাচাইয়ের হেল্পার (SECURITY DEFINER; RLS পলিসি থেকে ডাকা হয়) ---
 create or replace function public.is_admin()
 returns boolean
@@ -60,13 +69,6 @@ create table if not exists public.thana_sessions (
 );
 create index if not exists idx_thana_sessions_code on public.thana_sessions (thana_code);
 create index if not exists idx_thana_sessions_exp on public.thana_sessions (expires_at);
-
--- --- অ্যাডমিন রোল (Supabase Auth ব্যবহারকারী) ---
-create table if not exists public.user_roles (
-  user_id uuid primary key,
-  role text not null check (role in ('super_admin', 'admin')),
-  created_at timestamptz not null default now()
-);
 
 -- --- রিপোর্ট (এক থানা, এক মাসে একটাই) ---
 create table if not exists public.reports (
