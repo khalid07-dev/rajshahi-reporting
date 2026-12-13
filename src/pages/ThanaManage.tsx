@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Check, Copy, KeyRound, Loader2, Pencil, RefreshCw, X } from "lucide-react";
+import { Check, Copy, KeyRound, Loader2, Lock, LockOpen, Pencil, RefreshCw, X } from "lucide-react";
 import { isSuperAdmin, useAuth, generateTempPassword } from "../lib/auth";
-import { fetchPasswordAudit, fetchThanas, generateThanaPassword, updateThana, type PasswordAuditRow, type ThanaRow } from "../lib/api";
+import { fetchPasswordAudit, fetchThanaAccounts, fetchThanas, generateThanaPassword, unlockThana, updateThana, type PasswordAuditRow, type ThanaAccountRow, type ThanaRow } from "../lib/api";
 import { formatDateBn, toBn } from "../lib/bn";
 import { THANAS } from "../lib/thanas";
 const numOrNull = (v: string) => { const t = v.trim().replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))); return t === "" ? null : Number(t); };
@@ -11,6 +11,8 @@ export default function ThanaManage() {
   const { user } = useAuth();
   const superAdmin = isSuperAdmin(user);
   const [thanas, setThanas] = useState<ThanaRow[]>([]);
+  const [accounts, setAccounts] = useState<Record<string, ThanaAccountRow>>({});
+  const [unlockBusy, setUnlockBusy] = useState<string | null>(null);
   const [audit, setAudit] = useState<PasswordAuditRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<ThanaRow | null>(null);
@@ -23,11 +25,24 @@ export default function ThanaManage() {
 
   useEffect(() => {
     setLoading(true);
-    Promise.all([fetchThanas(), fetchPasswordAudit().catch(() => [] as PasswordAuditRow[])])
-      .then(([t, a]) => { setThanas(t); setAudit(a); })
+    Promise.all([fetchThanas(), fetchPasswordAudit().catch(() => [] as PasswordAuditRow[]), fetchThanaAccounts().catch(() => [] as ThanaAccountRow[])])
+      .then(([t, a, acc]) => { setThanas(t); setAudit(a); setAccounts(Object.fromEntries(acc.map((x) => [x.thana_code, x]))); })
       .catch(() => setNotice("থানার তালিকা লোড করা যায়নি।"))
       .finally(() => setLoading(false));
   }, []);
+
+  async function doUnlock(code: string) {
+    setUnlockBusy(code);
+    try {
+      await unlockThana(code);
+      setAccounts((m) => ({ ...m, [code]: { ...m[code], locked: false, failed_attempts: 0 } }));
+      setNotice(`থানা ${toBn(code)}-এর লক খোলা হয়েছে — এখন লগইন করা যাবে।`);
+    } catch {
+      setNotice("লক খোলা যায়নি — আবার চেষ্টা করুন।");
+    } finally {
+      setUnlockBusy(null);
+    }
+  }
 
   function startEdit(t: ThanaRow) {
     setEditing(t);
@@ -161,6 +176,17 @@ export default function ThanaManage() {
                   <td className="px-3 py-2.5 text-center">{row?.target_annual ? toBn(row.target_annual) : "—"}</td>
                   <td className="px-3 py-2.5 text-center">{row?.target_half_yearly ? toBn(row.target_half_yearly) : "—"}</td>
                   <td className="px-3 py-2.5">
+                    {accounts[t.code]?.locked && (
+                      <span className="mb-1.5 flex flex-wrap items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-red-50 border border-red-300 px-2 py-1 text-[12.5px] font-bold text-red-800">
+                          <Lock size={13} /> লক আছে
+                        </span>
+                        <button onClick={() => doUnlock(t.code)} disabled={unlockBusy === t.code}
+                          className="inline-flex items-center gap-1 rounded-md bg-pine-700 text-white px-2.5 py-1 text-[12.5px] font-semibold disabled:opacity-60">
+                          <LockOpen size={13} /> {unlockBusy === t.code ? "খোলা হচ্ছে…" : "লক খুলুন"}
+                        </button>
+                      </span>
+                    )}
                     {pw ? (
                       <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-50 border border-amber-300 px-2 py-1 font-mono text-[13px] font-bold text-amber-900">
                         {pw}

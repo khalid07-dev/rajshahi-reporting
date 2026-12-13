@@ -308,6 +308,27 @@ export async function generateThanaPassword(code: string | null, plain: string):
   if (error) throw error;
 }
 
+export interface ThanaAccountRow {
+  thana_code: string;
+  locked: boolean;
+  failed_attempts: number;
+  must_change_password: boolean;
+  updated_at: string;
+}
+
+export async function fetchThanaAccounts(): Promise<ThanaAccountRow[]> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.rpc("admin_list_thana_accounts");
+  if (error) throw error;
+  return (data ?? []) as ThanaAccountRow[];
+}
+
+export async function unlockThana(code: string): Promise<void> {
+  const sb = mustSupabase();
+  const { error } = await sb.rpc("admin_unlock_thana", { p_code: code });
+  if (error) throw error;
+}
+
 export async function fetchPasswordAudit(): Promise<PasswordAuditRow[]> {
   const sb = mustSupabase();
   const { data, error } = await sb.from("password_audit").select("*").order("generated_at", { ascending: false }).limit(100);
