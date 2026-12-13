@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Loader2, Pencil, Printer, Save, X } from "lucide-react";
 import { isAdmin, useAuth } from "../lib/auth";
-import { deleteCityAdjustment, fetchCityAdjustments, fetchCityAggregate, fetchThanas, saveCityAdjustment, type CityAdjustment, type CityAggregate, type ThanaRow } from "../lib/api";
+import { deleteCityAdjustment, fetchCityAdjustments, fetchCityAggregate, fetchThanaCityInclusion, fetchThanas, saveCityAdjustment, type CityAdjustment, type CityAggregate, type ThanaRow } from "../lib/api";
 import { applyCityAdjustments, applyPrevPeriod, finalizeAggregatedValues, isEmptyValue, valuesFromRows } from "../lib/values";
 import type { FieldValue, ReportValues } from "../lib/values";
 import { INPUT_CELLS } from "../lib/fields";
@@ -43,6 +43,7 @@ export default function CityReport({ kind }: { kind: CityKind }) {
   const [citySigner, setCitySigner] = useState(() => localStorage.getItem("rr_city_signer") ?? "");
   const [cityDate, setCityDate] = useState(() => localStorage.getItem("rr_city_date") ?? "");
   const [adjustments, setAdjustments] = useState<CityAdjustment[]>([]);
+  const [ownMonths, setOwnMonths] = useState<number[]>([]);
   const [editing, setEditing] = useState(false);
   const [drafts, setDrafts] = useState<ReportValues>({});
   const [editReason, setEditReason] = useState("");
@@ -60,16 +61,17 @@ export default function CityReport({ kind }: { kind: CityKind }) {
     setLoading(true);
     setError("");
     Promise.all([
-      fetchCityAggregate(year, from, to),
-      fetchCityAggregate(prev.year, prev.from, prev.to).catch(() => null),
-      fetchThanas().catch(() => [] as ThanaRow[]),
+      admin ? fetchCityAggregate(year, from, to) : Promise.resolve(null),
+      admin ? fetchCityAggregate(prev.year, prev.from, prev.to).catch(() => null) : Promise.resolve(null),
+      admin ? fetchThanas().catch(() => [] as ThanaRow[]) : Promise.resolve([] as ThanaRow[]),
       (admin ? fetchCityAdjustments(periodType, year, from, to) : Promise.resolve([] as CityAdjustment[])).catch(() => [] as CityAdjustment[]),
+      (thanaUser ? fetchThanaCityInclusion(thanaUser.token, year, from, to) : Promise.resolve([] as number[])).catch(() => [] as number[]),
     ])
-      .then(([a, p, t, adj]) => { setAgg(a); setPrevAgg(p); setThanas(t); setAdjustments(adj); })
+      .then(([a, p, t, adj, own]) => { setAgg(a); setPrevAgg(p); setThanas(t); setAdjustments(adj); setOwnMonths(own); })
       .catch(() => setError("সমষ্টিগত রিপোর্ট লোড করা যায়নি।"))
       .finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kind, year, month, half, admin]);
+  }, [kind, year, month, half, admin, thanaUser?.code]);
 
   // সংরক্ষিত সমন্বয় → মান; তার উপর এডিট মোডের খসড়া বদল
   const savedAdjValues = useMemo(() => valuesFromRows(adjustments.map((a) => ({
@@ -262,39 +264,42 @@ export default function CityReport({ kind }: { kind: CityKind }) {
         <>
           {/* অন্তর্ভুক্তির হিসাব */}
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="text-[15px]">
-              <b>{toBn(fullyIncluded)}টি থানার</b> রিপোর্ট সম্পূর্ণ অন্তর্ভুক্ত
-              {partiallyIncluded > 0 && <> • <b className="text-amber-700">{toBn(partiallyIncluded)}টি থানা</b> আংশিক (কিছু মাস বাকি)</>}
-              {missing > 0 && <> • <b className="text-red-700">{toBn(missing)}টি থানা</b> বাকি/অননুমোদিত</>}
-            </p>
-            <p className="mt-1 text-[13px] text-slate-500">
-              শুধু অনুমোদিত রিপোর্টই যোগফলে এসেছে। {periodLabelBn(periodType, year, month)}-এর রিপোর্ট।
-            </p>
-            {/* মাসওয়ারি ভাঙন */}
-            <div className="mt-3 flex flex-wrap gap-2">
-              {Array.from({ length: totalMonths }, (_, i) => from + i).map((m) => (
-                <span key={m} className="rounded-full border border-slate-300 bg-slate-50 px-3 py-1 text-[13px]">
-                  {MONTHS_BN[m - 1]}: <b>{toBn(monthBreakdown.get(m)?.size ?? 0)}</b> থানা
-                </span>
-              ))}
-            </div>
             {admin && (
-              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {THANAS.map((t) => {
-                  const n = thanaMonths.get(t.code)?.size ?? 0;
-                  return (
-                    <div key={t.code} className={`rounded-lg border px-3 py-2 text-[13.5px] ${n === totalMonths ? "border-emerald-200 bg-emerald-50/60" : n === 0 ? "border-red-200 bg-red-50/60" : "border-amber-200 bg-amber-50/60"}`}>
-                      <span className="font-semibold">{t.name}</span>
-                      <span className="float-right font-bold">{toBn(n)}/{toBn(totalMonths)} মাস</span>
-                    </div>
-                  );
-                })}
-              </div>
+              <>
+                <p className="text-[15px]">
+                  <b>{toBn(fullyIncluded)}টি থানার</b> রিপোর্ট সম্পূর্ণ অন্তর্ভুক্ত
+                  {partiallyIncluded > 0 && <> • <b className="text-amber-700">{toBn(partiallyIncluded)}টি থানা</b> আংশিক (কিছু মাস বাকি)</>}
+                  {missing > 0 && <> • <b className="text-red-700">{toBn(missing)}টি থানা</b> বাকি/অননুমোদিত</>}
+                </p>
+                <p className="mt-1 text-[13px] text-slate-500">
+                  শুধু অনুমোদিত রিপোর্টই যোগফলে এসেছে। {periodLabelBn(periodType, year, month)}-এর রিপোর্ট।
+                </p>
+                {/* মাসওয়ারি ভাঙন */}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {Array.from({ length: totalMonths }, (_, i) => from + i).map((m) => (
+                    <span key={m} className="rounded-full border border-slate-300 bg-slate-50 px-3 py-1 text-[13px]">
+                      {MONTHS_BN[m - 1]}: <b>{toBn(monthBreakdown.get(m)?.size ?? 0)}</b> থানা
+                    </span>
+                  ))}
+                </div>
+                <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {THANAS.map((t) => {
+                    const n = thanaMonths.get(t.code)?.size ?? 0;
+                    return (
+                      <div key={t.code} className={`rounded-lg border px-3 py-2 text-[13.5px] ${n === totalMonths ? "border-emerald-200 bg-emerald-50/60" : n === 0 ? "border-red-200 bg-red-50/60" : "border-amber-200 bg-amber-50/60"}`}>
+                        <span className="font-semibold">{t.name}</span>
+                        <span className="float-right font-bold">{toBn(n)}/{toBn(totalMonths)} মাস</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
             )}
             {thanaUser && (
-              <div className="mt-3 rounded-lg border border-pine-200 bg-pine-50 px-3 py-2 text-[14px]">
-                আপনার থানা ({thanaName(thanaUser.code)}): <b>{toBn(thanaMonths.get(thanaUser.code)?.size ?? 0)}/{toBn(totalMonths)} মাস</b> অন্তর্ভুক্ত হয়েছে।
-                অন্য থানার সংখ্যা এখানে দেখানো হয় না।
+              <div className="rounded-lg border border-pine-200 bg-pine-50 px-3 py-2 text-[14px]">
+                আপনার থানা ({thanaName(thanaUser.code)}): <b>{toBn(ownMonths.length)}/{toBn(totalMonths)} মাস</b> মহানগরী রিপোর্টে অন্তর্ভুক্ত হয়েছে
+                {ownMonths.length > 0 && <> ({ownMonths.map((m) => MONTHS_BN[m - 1]).join(", ")})</>}।
+                শুধু অনুমোদিত রিপোর্টই অন্তর্ভুক্ত হয়। অন্য থানার সংখ্যা এখানে দেখানো হয় না।
               </div>
             )}
           </div>

@@ -282,6 +282,14 @@ export async function deleteCityAdjustment(kind: string, year: number, from: num
   if (error) throw error;
 }
 
+// থানা: মহানগরী রিপোর্টে নিজের থানার অন্তর্ভুক্ত মাসগুলো (অন্য থানার তথ্য নয়)
+export async function fetchThanaCityInclusion(token: string, year: number, from: number, to: number): Promise<number[]> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.rpc("thana_city_inclusion", { p_token: token, p_year: year, p_from: from, p_to: to });
+  if (error) throw error;
+  return ((data ?? []) as { month: number }[]).map((r) => r.month);
+}
+
 // --- পাসওয়ার্ড জেনারেট (শুধু সুপার অ্যাডমিন) ---
 export async function generateThanaPassword(code: string | null, plain: string): Promise<void> {
   const sb = mustSupabase();
