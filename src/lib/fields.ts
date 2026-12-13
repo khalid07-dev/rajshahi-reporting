@@ -330,7 +330,7 @@ function org3Rows(): RowDef[] {
       const p = `org3_${dept}_${t}`;
       rows.push({
         label: tLabel,
-        cells: [num(`${p}_prev`), num(`${p}_curr`), txt(`${p}_growth`), txt(`${p}_deficit`), num(`${p}_target`), txt(`${p}_rate`)],
+        cells: [num(`${p}_prev`), num(`${p}_curr`), growth(`${p}_growth`, `${p}_prev`, `${p}_curr`), txt(`${p}_deficit`), num(`${p}_target`), rate(`${p}_rate`, `${p}_curr`, `${p}_target`)],
         group: label,
       });
     }
