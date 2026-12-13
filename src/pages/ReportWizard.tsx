@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AlertTriangle, ChevronLeft, ChevronRight, Loader2, Save, Send } from "lucide-react";
 import { useAuth } from "../lib/auth";
-import { fetchFieldComments, fetchMyReport, saveThanaReport, submitThanaReport, type FieldCommentRow, type ReportMeta, type ReportRow } from "../lib/api";
+import { fetchFieldComments, fetchMyReport, fetchMyReports, saveThanaReport, submitThanaReport, type FieldCommentRow, type ReportMeta, type ReportRow } from "../lib/api";
 import { HEADER_META_FIELDS, STEPS, TOTAL_DAWAT_KEY } from "../lib/fields";
 import { filledCount, stepFilledCount, totalDawatCheck, validateValues, withAutos, type FieldValue, type ReportValues } from "../lib/values";
 import { MONTHS_BN, parseNum, toBn } from "../lib/bn";
@@ -23,7 +23,7 @@ export default function ReportWizard() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { id } = useParams();
-  const [search] = useSearchParams();
+  const [search, setSearch] = useSearchParams();
   const thana = user?.kind === "thana" ? user : null;
 
   const [report, setReport] = useState<ReportRow | null>(null);
@@ -121,6 +121,30 @@ export default function ReportWizard() {
   const dawatCheck = totalDawatCheck(values);
   const unresolvedComments = comments.filter((c) => !c.resolved);
 
+  async function changePeriod(newYear: number, newMonth: number) {
+    if (!thana || id) return;
+    if (newYear === year && newMonth === month) return;
+    // বদল থাকলে আগের মাসের খসড়া আগে সেভ করে নিন
+    if (dirtyRef.current) await saveDraft(true);
+    // ওই মাসের রিপোর্ট আগেই থাকলে সেটার সম্পাদনায় যান (খালি ফরমে পুরনো ডেটা হারাবে না)
+    try {
+      const list = await fetchMyReports(thana.token);
+      const existing = list.find((r) => r.year === newYear && r.month === newMonth);
+      if (existing) { navigate(`/reports/${existing.id}/edit`); return; }
+    } catch { /* তালিকা না পেলে নতুন ফরমেই এগোন */ }
+    setReport(null);
+    setValues({});
+    setComments([]);
+    setErrors({});
+    setNotice("");
+    setLastSaved(null);
+    setStep(1);
+    dirtyRef.current = false;
+    setMeta((m) => ({ ...m, year: newYear, period_label: MONTHS_BN[newMonth - 1] }));
+    setSearch({ year: String(newYear), month: String(newMonth) });
+    window.scrollTo({ top: 0 });
+  }
+
   function updateValue(key: string, v: FieldValue) {
     setValues((prev) => ({ ...prev, [key]: v }));
     dirtyRef.current = true;
@@ -167,8 +191,24 @@ export default function ReportWizard() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-[21px] font-bold text-pine-950">
-            {report ? "রিপোর্ট সম্পাদনা" : "নতুন রিপোর্ট"} — {MONTHS_BN[month - 1]} {toBn(meta.year)}
+          <h1 className="text-[21px] font-bold text-pine-950 flex flex-wrap items-center gap-2">
+            {report ? "রিপোর্ট সম্পাদনা" : "নতুন রিপোর্ট"} —
+            {!id ? (
+              <>
+                <select value={month} onChange={(e) => changePeriod(year, Number(e.target.value))}
+                  className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[18px] font-bold text-pine-950 focus:outline-none focus:ring-2 focus:ring-pine-600">
+                  {MONTHS_BN.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
+                </select>
+                <select value={year} onChange={(e) => changePeriod(Number(e.target.value), month)}
+                  className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[18px] font-bold text-pine-950 focus:outline-none focus:ring-2 focus:ring-pine-600">
+                  {[new Date().getFullYear() - 1, new Date().getFullYear(), new Date().getFullYear() + 1].map((y) => (
+                    <option key={y} value={y}>{toBn(y)}</option>
+                  ))}
+                </select>
+              </>
+            ) : (
+              <span>{MONTHS_BN[(report?.month ?? month) - 1]} {toBn(meta.year)}</span>
+            )}
           </h1>
           <p className="text-[13.5px] text-slate-500">{thana.name} • খসড়া প্রতি ৩০ সেকেন্ডে অটো-সেভ হয়</p>
         </div>
