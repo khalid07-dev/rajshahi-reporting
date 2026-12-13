@@ -272,7 +272,22 @@ export default function ReportWizard() {
             {HEADER_META_FIELDS.map((f) => (
               <div key={f.key}>
                 <label className="mb-1 block text-[13.5px] font-semibold text-slate-700">{f.label}</label>
-                {f.type === "number" ? (
+                {f.type === "month" ? (
+                  <select
+                    value={MONTHS_BN.includes(meta.period_label ?? "") ? (meta.period_label ?? "") : MONTHS_BN[(report?.month ?? month) - 1]}
+                    disabled={!!id}
+                    onChange={(e) => {
+                      const m = MONTHS_BN.indexOf(e.target.value) + 1;
+                      if (!id && m !== month) { changePeriod(year, m); return; }
+                      updateMeta("period_label", e.target.value as never);
+                    }}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-pine-600">
+                    {MONTHS_BN.map((m) => <option key={m} value={m}>{m}</option>)}
+                    {meta.period_label && !MONTHS_BN.includes(meta.period_label) && (
+                      <option value={meta.period_label}>{meta.period_label}</option>
+                    )}
+                  </select>
+                ) : f.type === "number" ? (
                   <MetaNumberInput value={(meta as unknown as Record<string, number | null>)[f.key] ?? null}
                     onChange={(n) => updateMeta(f.key as keyof ReportMeta, n as never)} />
                 ) : (

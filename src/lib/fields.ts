@@ -152,9 +152,9 @@ const STEP_1: StepDef = {
 };
 
 // হেডার/সারসংক্ষেপ ঘর (রিপোর্টের কলামে থাকে, ধাপ ১-এর শুরুতে লেখা হয়)
-export interface MetaFieldDef { key: string; label: string; type: "text" | "number" | "decimal" | "date"; placeholder?: string; }
+export interface MetaFieldDef { key: string; label: string; type: "text" | "number" | "decimal" | "date" | "month"; placeholder?: string; }
 export const HEADER_META_FIELDS: MetaFieldDef[] = [
-  { key: "period_label", label: "মাস / সময়কাল", type: "text", placeholder: "যেমন: জানুয়ারি" },
+  { key: "period_label", label: "মাস / সময়কাল", type: "month", placeholder: "যেমন: জানুয়ারি" },
   { key: "year", label: "সন", type: "number", placeholder: "২০২৫" },
   { key: "amir_name", label: "আমীরের নাম", type: "text" },
   { key: "population", label: "মোট জনসংখ্যা", type: "number" },
