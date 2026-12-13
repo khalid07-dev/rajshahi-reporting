@@ -12,18 +12,18 @@ import ReportDocument from "../components/ReportDocument";
 
 export type CityKind = "monthly" | "half_yearly" | "annual";
 
-function rangeFor(kind: CityKind, month: number, half: number): [number, number] {
+function rangeFor(kind: CityKind, month: number): [number, number] {
   if (kind === "monthly") return [month, month];
-  if (kind === "half_yearly") return half === 1 ? [1, 6] : [7, 12];
+  if (kind === "half_yearly") return [1, 6]; // ষান্মাসিক = জানুয়ারি–জুন
   return [1, 12];
 }
 
-function prevRangeFor(kind: CityKind, year: number, month: number, half: number): { year: number; from: number; to: number } {
+function prevRangeFor(kind: CityKind, year: number, month: number): { year: number; from: number; to: number } {
   if (kind === "monthly") {
     return month === 1 ? { year: year - 1, from: 12, to: 12 } : { year, from: month - 1, to: month - 1 };
   }
   if (kind === "half_yearly") {
-    return half === 1 ? { year: year - 1, from: 7, to: 12 } : { year, from: 1, to: 6 };
+    return { year: year - 1, from: 1, to: 6 }; // আগের বছরের জানুয়ারি–জুন
   }
   return { year: year - 1, from: 1, to: 12 };
 }
@@ -33,7 +33,6 @@ export default function CityReport({ kind }: { kind: CityKind }) {
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
-  const [half, setHalf] = useState(now.getMonth() + 1 <= 6 ? 1 : 2);
   const [agg, setAgg] = useState<CityAggregate | null>(null);
   const [prevAgg, setPrevAgg] = useState<CityAggregate | null>(null);
   const [thanas, setThanas] = useState<ThanaRow[]>([]);
@@ -54,8 +53,8 @@ export default function CityReport({ kind }: { kind: CityKind }) {
   const admin = isAdmin(user);
   const thanaUser = user?.kind === "thana" ? user : null;
 
-  const [from, to] = rangeFor(kind, month, half);
-  const prev = prevRangeFor(kind, year, month, half);
+  const [from, to] = rangeFor(kind, month);
+  const prev = prevRangeFor(kind, year, month);
 
   useEffect(() => {
     setLoading(true);
@@ -71,7 +70,7 @@ export default function CityReport({ kind }: { kind: CityKind }) {
       .catch(() => setError("সমষ্টিগত রিপোর্ট লোড করা যায়নি।"))
       .finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kind, year, month, half, admin, thanaUser?.code]);
+  }, [kind, year, month, admin, thanaUser?.code]);
 
   // সংরক্ষিত সমন্বয় → মান; তার উপর এডিট মোডের খসড়া বদল
   const savedAdjValues = useMemo(() => valuesFromRows(adjustments.map((a) => ({
@@ -211,7 +210,7 @@ export default function CityReport({ kind }: { kind: CityKind }) {
   const periodText = kind === "monthly"
     ? `${MONTHS_BN[month - 1]}`
     : kind === "half_yearly"
-      ? half === 1 ? "জানুয়ারি–জুন" : "জুলাই–ডিসেম্বর"
+      ? "জানুয়ারি–জুন"
       : "জানুয়ারি–ডিসেম্বর";
   const periodType = kind === "monthly" ? "monthly" : kind === "half_yearly" ? "half_yearly" : "annual";
   const title = kind === "monthly" ? "মহানগরী মাসিক রিপোর্ট" : kind === "half_yearly" ? "ষান্মাসিক রিপোর্ট" : "বার্ষিক রিপোর্ট";
@@ -232,12 +231,6 @@ export default function CityReport({ kind }: { kind: CityKind }) {
           {kind === "monthly" && (
             <select value={month} onChange={(e) => setMonth(Number(e.target.value))} className="rounded-lg border border-slate-300 px-3 py-2 text-[14.5px] bg-white">
               {MONTHS_BN.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
-            </select>
-          )}
-          {kind === "half_yearly" && (
-            <select value={half} onChange={(e) => setHalf(Number(e.target.value))} className="rounded-lg border border-slate-300 px-3 py-2 text-[14.5px] bg-white">
-              <option value={1}>জানুয়ারি–জুন</option>
-              <option value={2}>জুলাই–ডিসেম্বর</option>
             </select>
           )}
           <select value={year} onChange={(e) => setYear(Number(e.target.value))} className="rounded-lg border border-slate-300 px-3 py-2 text-[14.5px] bg-white">

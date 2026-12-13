@@ -44,7 +44,7 @@ export function monthName(m: number): string {
 
 export function periodLabelBn(periodType: string, year: number, month: number): string {
   if (periodType === "half_yearly") {
-    return month <= 6 ? `জানুয়ারি–জুন, ${toBn(year)}` : `জুলাই–ডিসেম্বর, ${toBn(year)}`;
+    return `জানুয়ারি–জুন, ${toBn(year)}`; // ষান্মাসিক = জানুয়ারি–জুন
   }
   if (periodType === "annual") return `জানুয়ারি–ডিসেম্বর, ${toBn(year)}`;
   return `${monthName(month)}, ${toBn(year)}`;
