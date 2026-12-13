@@ -9,6 +9,7 @@ import { INPUT_CELLS } from "../lib/fields";
 import { MONTHS_BN, periodLabelBn, toBn } from "../lib/bn";
 import { THANAS, thanaName } from "../lib/thanas";
 import ReportDocument from "../components/ReportDocument";
+import ReportSidebar from "../components/ReportSidebar";
 
 export type CityKind = "monthly" | "half_yearly" | "annual";
 
@@ -365,6 +366,19 @@ export default function CityReport({ kind }: { kind: CityKind }) {
           {admin && !editing && editMsg && <p className="text-[13.5px] font-semibold text-pine-800">{editMsg}</p>}
 
           {admin && values && (
+            <div className="lg:flex lg:gap-6 lg:items-start">
+              <aside className="hidden lg:block w-72 shrink-0">
+                <div className="sticky top-4 rounded-xl border border-slate-200 bg-white shadow-sm">
+                  <ReportSidebar />
+                </div>
+              </aside>
+              <div className="flex-1 min-w-0">
+                <details className="lg:hidden mb-4 rounded-xl border border-slate-200 bg-white shadow-sm">
+                  <summary className="cursor-pointer px-4 py-3 text-[14.5px] font-bold text-pine-900">সূচিপত্র — যেকোনো বিভাগে যান</summary>
+                  <div className="border-t border-slate-200">
+                    <ReportSidebar />
+                  </div>
+                </details>
             <ReportDocument
               periodType={periodType}
               periodText={periodText}
@@ -382,6 +396,8 @@ export default function CityReport({ kind }: { kind: CityKind }) {
               editableCell={(c) => c.type !== "auto" && c.type !== "autoText" && !c.derived}
               highlightKeys={adjustedKeys}
             />
+              </div>
+            </div>
           )}
           {/* মহানগরী আমীরের মন্তব্য (অ্যাডমিন লিখবে, PDF-এ যাবে) */}
           {admin && (

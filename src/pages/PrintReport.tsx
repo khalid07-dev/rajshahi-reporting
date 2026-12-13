@@ -29,7 +29,7 @@ export default function PrintReport() {
   const [values, setValues] = useState<ReportValues>({});
   const [adjustedKeys, setAdjustedKeys] = useState<Set<string>>(new Set());
   const [meta, setMeta] = useState({
-    periodType: "monthly", periodText: "", yearNum: new Date().getFullYear(),
+    periodType: "monthly", periodText: "", yearNum: new Date().getFullYear(), monthNum: 1,
     orgName: "", amirName: null as string | null, population: null as number | null,
     targetAnnual: null as number | null, targetHalfYearly: null as number | null,
     amirComment: null as string | null, signatureName: null as string | null, signatureDate: null as string | null,
@@ -73,7 +73,7 @@ export default function PrintReport() {
           setMeta({
             periodType: kind === "half_yearly" ? "half_yearly" : kind === "annual" ? "annual" : "monthly",
             periodText: kind === "monthly" ? MONTHS_BN[f - 1] : kind === "half_yearly" ? (f === 1 ? "জানুয়ারি–জুন" : "জুলাই–ডিসেম্বর") : "জানুয়ারি–ডিসেম্বর",
-            yearNum: y, orgName: "রাজশাহী মহানগরী", amirName: null,
+            yearNum: y, monthNum: f, orgName: "রাজশাহী মহানগরী", amirName: null,
             population: pop || null, targetAnnual: ta || null, targetHalfYearly: th || null,
             amirComment: localStorage.getItem("rr_city_comment") || null,
             signatureName: localStorage.getItem("rr_city_signer") || null,
@@ -87,7 +87,7 @@ export default function PrintReport() {
             setMeta({
               periodType: r.period_type,
               periodText: r.period_label || MONTHS_BN[r.month - 1],
-              yearNum: r.year, orgName: thanaName(r.thana_code), amirName: r.amir_name,
+              yearNum: r.year, monthNum: r.month, orgName: thanaName(r.thana_code), amirName: r.amir_name,
               population: r.population, targetAnnual: r.target_annual, targetHalfYearly: r.target_half_yearly,
               amirComment: r.amir_comment, signatureName: r.signature_name, signatureDate: r.signature_date,
             });
@@ -99,7 +99,7 @@ export default function PrintReport() {
             setMeta({
               periodType: r.period_type,
               periodText: r.period_label || MONTHS_BN[r.month - 1],
-              yearNum: r.year, orgName: thanaName(r.thana_code), amirName: r.amir_name,
+              yearNum: r.year, monthNum: r.month, orgName: thanaName(r.thana_code), amirName: r.amir_name,
               population: r.population, targetAnnual: r.target_annual, targetHalfYearly: r.target_half_yearly,
               amirComment: r.amir_comment, signatureName: r.signature_name, signatureDate: r.signature_date,
             });
@@ -164,7 +164,7 @@ export default function PrintReport() {
               <>
                 <div className="print-h">
                   <p className="bismillah">বিসমিল্লাহির রাহমানির রাহিম</p>
-                  <h2>{meta.orgName} — {periodLabelBn(meta.periodType, meta.yearNum, 1)}</h2>
+                  <h2>{meta.orgName} — {periodLabelBn(meta.periodType, meta.yearNum, meta.monthNum)}</h2>
                 </div>
                 <ReportDocument
                   periodType={meta.periodType}
