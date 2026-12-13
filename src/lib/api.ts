@@ -190,14 +190,6 @@ export async function submitThanaReport(token: string, reportId: string): Promis
   if (error) throw error;
 }
 
-export async function changeThanaPassword(token: string, oldPassword: string, newPassword: string): Promise<{ ok: boolean; error?: string }> {
-  const sb = mustSupabase();
-  const { data, error } = await sb.rpc("thana_change_password", { p_token: token, p_old_password: oldPassword, p_new_password: newPassword });
-  if (error) return { ok: false, error: "পাসওয়ার্ড বদলানো যায়নি।" };
-  const row = (data as { ok: boolean; message: string }[])[0];
-  return { ok: row?.ok ?? false, error: row?.ok ? undefined : row?.message };
-}
-
 // --- অ্যাডমিন: যাচাই/অনুমোদন/ফেরত ---
 export async function adminReview(
   reportId: string,
