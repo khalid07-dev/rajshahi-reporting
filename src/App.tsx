@@ -63,7 +63,7 @@ export default function App() {
           <Route path="/reports/new" element={<RequireThana><ReportWizard /></RequireThana>} />
           <Route path="/reports/:id/edit" element={<RequireThana><ReportWizard /></RequireThana>} />
           <Route path="/reports/:id" element={<RequireAuth><ReportView /></RequireAuth>} />
-          <Route path="/admin" element={<RequireAdmin><AdminDashboard /></RequireAdmin>} />
+          <Route path="/admin" element={<RequireAdmin><Navigate to="/" replace /></RequireAdmin>} />
           <Route path="/city" element={<RequireAuth><CityReport kind="monthly" /></RequireAuth>} />
           <Route path="/city/half-yearly" element={<RequireAuth><CityReport kind="half_yearly" /></RequireAuth>} />
           <Route path="/city/annual" element={<RequireAuth><CityReport kind="annual" /></RequireAuth>} />

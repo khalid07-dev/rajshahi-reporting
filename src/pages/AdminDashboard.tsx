@@ -53,7 +53,7 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[22px] font-bold text-pine-950">অ্যাডমিন যাচাই বোর্ড</h1>
+        <h1 className="text-[22px] font-bold text-pine-950">অ্যাডমিন ড্যাশবোর্ড</h1>
         <div className="flex gap-2">
           <select value={month} onChange={(e) => setMonth(Number(e.target.value))} className="rounded-lg border border-slate-300 px-3 py-2 text-[14.5px] bg-white">
             {MONTHS_BN.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}

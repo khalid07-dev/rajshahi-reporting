@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import { BarChart3, ClipboardList, FileText, Home, LogOut, ShieldCheck, Users } from "lucide-react";
+import { BarChart3, FileText, Home, LogOut, ShieldCheck, Users } from "lucide-react";
 import { isAdmin, isSuperAdmin, useAuth } from "../lib/auth";
 
 import { STATUS_BN, STATUS_STYLE } from "../lib/bn";
@@ -61,7 +61,6 @@ export default function Layout() {
               )}
               {admin && (
                 <>
-                  <NavLink to="/admin" className={navCls}><ClipboardList size={16} /> যাচাই বোর্ড</NavLink>
                   <NavLink to="/city" className={navCls}><BarChart3 size={16} /> মহানগরী রিপোর্ট</NavLink>
                   <NavLink to="/city/half-yearly" className={navCls}><BarChart3 size={16} /> ষান্মাসিক</NavLink>
                   <NavLink to="/city/annual" className={navCls}><BarChart3 size={16} /> বার্ষিক</NavLink>

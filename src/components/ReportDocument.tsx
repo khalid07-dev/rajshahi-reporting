@@ -64,7 +64,7 @@ export default function ReportDocument({
       )}
 
       {stepsToRender.some((s) => s.n === 1) && (
-        <div className={compact ? "" : "rounded-lg border border-slate-200 bg-white p-4 shadow-sm"}>
+        <div id="sec-k" className={`scroll-mt-24 ${compact ? "" : "rounded-lg border border-slate-200 bg-white p-4 shadow-sm"}`}>
           <h3 className={compact ? "print-sec" : "text-[17px] font-bold text-pine-900 mb-2"}>ক) দাওয়াত ও তাবলীগ</h3>
           <p className={compact ? "print-note" : "text-[14.5px] leading-7"}>
             জনসাধারণের মাঝে সর্বমোট দাওয়াত প্রদান সংখ্যা: <b>{totalDawat !== null ? toBn(totalDawat) : "—"}</b>
@@ -77,14 +77,16 @@ export default function ReportDocument({
       {stepsToRender.map((step) => (
         <div key={step.n}>
           {step.sections.map((sec) => (
-            <div key={sec.id} className={compact ? "" : "mb-6"}>
+            <div key={sec.id} id={sec.id === "k" ? undefined : `sec-${sec.id}`} className={`scroll-mt-24 ${compact ? "" : "mb-6"}`}>
               {!compact && sec.id !== "k" && <h3 className="text-[17px] font-bold text-pine-900 mb-3 mt-6 first:mt-0">{sec.title}</h3>}
               {compact && step.n !== 1 && sec.id === step.sections[0].id && (
                 <div className="print-sec">{sec.title}</div>
               )}
               {compact && sec.id !== step.sections[0].id && <div className="print-sec">{sec.title}</div>}
               {sec.tables.map((t, ti) => (
-                <ReportTable key={ti} table={t} values={vals} compact={compact} comments={comments} />
+                <div key={ti} id={`tbl-${sec.id}-${ti}`} className="scroll-mt-24">
+                  <ReportTable table={t} values={vals} compact={compact} comments={comments} />
+                </div>
               ))}
             </div>
           ))}
@@ -92,7 +94,7 @@ export default function ReportDocument({
       ))}
 
       {(!steps || steps.includes(8)) && (
-        <div className={compact ? "" : "rounded-lg border border-slate-200 bg-white p-4 shadow-sm"}>
+        <div id="sec-amir-comment" className={`scroll-mt-24 ${compact ? "" : "rounded-lg border border-slate-200 bg-white p-4 shadow-sm"}`}>
           <h3 className={compact ? "print-sec" : "text-[17px] font-bold text-pine-900 mb-2"}>জেলা/মহানগরী আমীরের মন্তব্য</h3>
           <p className={compact ? "print-comment" : "text-[15px] leading-8 whitespace-pre-wrap min-h-[80px]"}>
             {amirComment && amirComment.trim() !== "" ? amirComment : "—"}

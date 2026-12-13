@@ -10,6 +10,7 @@ import type { ReportValues } from "../lib/values";
 import { MONTHS_BN, toBn } from "../lib/bn";
 import { INPUT_CELLS } from "../lib/fields";
 import ReportDocument from "../components/ReportDocument";
+import ReportSidebar from "../components/ReportSidebar";
 import { StatusBadge } from "../components/Layout";
 import { thanaName } from "../lib/thanas";
 
@@ -208,21 +209,37 @@ export default function ReportView() {
         </div>
       )}
 
-      <ReportDocument
-        periodType={report.period_type}
-        periodText={report.period_label || `${MONTHS_BN[report.month - 1]}`}
-        year={report.year}
-        orgName={thanaName(report.thana_code)}
-        amirName={report.amir_name}
-        population={report.population}
-        targetAnnual={report.target_annual}
-        targetHalfYearly={report.target_half_yearly}
-        values={values}
-        amirComment={report.amir_comment}
-        signatureName={report.signature_name}
-        signatureDate={report.signature_date}
-        comments={fieldComments}
-      />
+      {/* রিপোর্ট — বামে সূচিপত্র সাইডবার */}
+      <div className="lg:flex lg:gap-6 lg:items-start">
+        <aside className="hidden lg:block w-72 shrink-0">
+          <div className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+            <ReportSidebar />
+          </div>
+        </aside>
+        <div className="flex-1 min-w-0">
+          <details className="lg:hidden mb-4 rounded-xl border border-slate-200 bg-white shadow-sm">
+            <summary className="cursor-pointer px-4 py-3 text-[14.5px] font-bold text-pine-900">সূচিপত্র — যেকোনো বিভাগে যান</summary>
+            <div className="max-h-[60vh] overflow-y-auto border-t border-slate-200">
+              <ReportSidebar />
+            </div>
+          </details>
+          <ReportDocument
+            periodType={report.period_type}
+            periodText={report.period_label || `${MONTHS_BN[report.month - 1]}`}
+            year={report.year}
+            orgName={thanaName(report.thana_code)}
+            amirName={report.amir_name}
+            population={report.population}
+            targetAnnual={report.target_annual}
+            targetHalfYearly={report.target_half_yearly}
+            values={values}
+            amirComment={report.amir_comment}
+            signatureName={report.signature_name}
+            signatureDate={report.signature_date}
+            comments={fieldComments}
+          />
+        </div>
+      </div>
     </div>
   );
 }
