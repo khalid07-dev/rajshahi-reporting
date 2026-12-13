@@ -245,6 +245,7 @@ language plpgsql
 security definer
 set search_path = public
 as $$
+#variable_conflict use_column
 declare
   v_code text := public.thana_code_for_token(p_token);
   v_id uuid := p_report_id;
