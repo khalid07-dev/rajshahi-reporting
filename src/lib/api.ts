@@ -3,7 +3,7 @@
 // SECURITY DEFINER RPC দিয়ে করে (টোকেন দিয়ে যাচাই), যাতে এক থানা অন্য
 // থানার রিপোর্ট কখনো দেখতে না পারে।
 import { supabase } from "./supabase";
-import type { ReportValues } from "./values";
+import type { FieldValue, ReportValues } from "./values";
 import { valuesFromRows, valuesToRows } from "./values";
 
 export type ReportStatus = "draft" | "submitted" | "under_review" | "needs_revision" | "approved";
@@ -245,6 +245,41 @@ export async function fetchCityAggregate(year: number, monthFrom: number, monthT
     values: valuesFromRows(raw),
     included: (row?.included ?? []) as CityAggregate["included"],
   };
+}
+
+// --- মহানগরী সমন্বয় (অ্যাডমিনের এডিট; থানার ডেটা বদলায় না) ---
+export interface CityAdjustment {
+  field_key: string;
+  value_text: string | null;
+  value_num: number | null;
+  value_pair_m: number | null;
+  value_pair_f: number | null;
+  reason: string;
+  created_by: string | null;
+  created_at: string;
+}
+
+export async function fetchCityAdjustments(kind: string, year: number, from: number, to: number): Promise<CityAdjustment[]> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.rpc("get_city_adjustments", { p_kind: kind, p_year: year, p_from: from, p_to: to });
+  if (error) throw error;
+  return (data ?? []) as CityAdjustment[];
+}
+
+export async function saveCityAdjustment(kind: string, year: number, from: number, to: number, fieldKey: string, v: FieldValue, reason: string): Promise<void> {
+  const sb = mustSupabase();
+  const { error } = await sb.rpc("save_city_adjustment", {
+    p_kind: kind, p_year: year, p_from: from, p_to: to, p_field_key: fieldKey,
+    p_value_text: v.text ?? null, p_value_num: v.num ?? null,
+    p_value_pair_m: v.m ?? null, p_value_pair_f: v.f ?? null, p_reason: reason,
+  });
+  if (error) throw error;
+}
+
+export async function deleteCityAdjustment(kind: string, year: number, from: number, to: number, fieldKey: string): Promise<void> {
+  const sb = mustSupabase();
+  const { error } = await sb.rpc("delete_city_adjustment", { p_kind: kind, p_year: year, p_from: from, p_to: to, p_field_key: fieldKey });
+  if (error) throw error;
 }
 
 // --- পাসওয়ার্ড জেনারেট (শুধু সুপার অ্যাডমিন) ---

@@ -216,6 +216,16 @@ export function applyPrevPeriod(current: ReportValues, prevAgg: ReportValues | n
   return withAutos(out);
 }
 
+/**
+ * মহানগরী সমন্বয় প্রয়োগ: অ্যাডমিনের বদলানো ঘরগুলো যোগফলের উপর বসায়।
+ * applyPrevPeriod-এর পরে, finalizeAggregatedValues-এর আগে চালাতে হয় — যাতে
+ * অটো মোট ও বৃদ্ধি/হার বদলানো উপাদান থেকে পুনরায় হিসাব হয়।
+ */
+export function applyCityAdjustments(values: ReportValues, adjustments: ReportValues): ReportValues {
+  if (Object.keys(adjustments).length === 0) return values;
+  return { ...values, ...adjustments };
+}
+
 /** DB সারি (report_values) থেকে ReportValues-এ রূপান্তর। */
 export function valuesFromRows(rows: { field_key: string; value_text: string | null; value_num: number | null; value_pair_m: number | null; value_pair_f: number | null }[]): ReportValues {
   const out: ReportValues = {};

@@ -16,6 +16,10 @@ interface Props {
   compact?: boolean;
   comments?: FieldCommentRow[];
   onCommentField?: (key: string) => void;
+  /** এডিট মোডে কোন ঘর সম্পাদনাযোগ্য (না দিলে সব ঘর) — অটো/derived ঘর বাদ দিতে ব্যবহার হয়। */
+  editableCell?: (cell: CellDef) => boolean;
+  /** সমন্বয় করা ঘরগুলো হলুদ চিহ্ন দিয়ে দেখায়। */
+  highlightKeys?: Set<string>;
 }
 
 function pairDisplay(v: FieldValue | undefined): string {
@@ -106,22 +110,26 @@ function EditableCell({ cell, values, onChange, error }: { cell: CellDef; values
   return <TextInput value={v?.text} error={error} onChange={(s) => onChange(cell.key, { ...v, text: s })} />;
 }
 
-export default function ReportTable({ table, values, onChange, errors, compact, comments, onCommentField }: Props) {
+export default function ReportTable({ table, values, onChange, errors, compact, comments, onCommentField, editableCell, highlightKeys }: Props) {
   const editable = Boolean(onChange);
   const colCount = table.headers.length + (table.numbered ? 1 : 0);
 
   // দুই-কলাম জোড়া সারির জন্য প্রতি পাশে কয়টি মান-কলাম
   const perSide = Math.max(1, Math.floor((table.headers.length - 2) / 2));
 
-  const renderCell = (c: CellDef) => (
-    <td key={c.key} className={compact ? "" : "text-center border-b px-1 py-1"}>
-      {editable && onChange ? (
-        <EditableCell cell={c} values={values} onChange={onChange} error={errors?.[c.key]} />
-      ) : (
-        cellDisplay(c, values)
-      )}
-    </td>
-  );
+  const renderCell = (c: CellDef) => {
+    const highlighted = highlightKeys?.has(c.key);
+    const canEdit = editable && onChange && (!editableCell || editableCell(c));
+    return (
+      <td key={c.key} className={compact ? "" : `text-center border-b px-1 py-1 ${highlighted ? "bg-amber-100" : ""}`} title={highlighted ? "এই ঘরে অ্যাডমিন সমন্বয় করেছেন" : undefined}>
+        {canEdit ? (
+          <EditableCell cell={c} values={values} onChange={onChange} error={errors?.[c.key]} />
+        ) : (
+          cellDisplay(c, values)
+        )}
+      </td>
+    );
+  };
 
   const renderRowCells = (r: RowDef, rowIdx: number): ReactNode[] => {
     const cells: ReactNode[] = [];

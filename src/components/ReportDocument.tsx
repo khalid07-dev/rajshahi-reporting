@@ -1,7 +1,8 @@
 // পূর্ণ রিপোর্টের ডকুমেন্ট ভিউ — মূল ডক্সের মতো সাজানো টেবিলসহ।
 // ভিউ পেজ, মহানগরী ভিউ ও প্রিন্ট — তিন জায়গাতেই একই কম্পোনেন্ট।
 import { STEPS, TOTAL_DAWAT_KEY } from "../lib/fields";
-import type { ReportValues } from "../lib/values";
+import type { CellDef } from "../lib/fields";
+import type { FieldValue, ReportValues } from "../lib/values";
 import { cellTotal, withAutos } from "../lib/values";
 import { formatDateBn, reportTitleBn, toBn } from "../lib/bn";
 import ReportTable from "./ReportTable";
@@ -25,11 +26,18 @@ export interface ReportDocumentProps {
   compact?: boolean;
   comments?: FieldCommentRow[];
   showHeader?: boolean;
+  /** এডিট মোড: ঘর বদলালে ডাকা হয় (মহানগরী সমন্বয়ে ব্যবহার হয়)। */
+  onChange?: (key: string, value: FieldValue) => void;
+  /** এডিট মোডে কোন ঘর সম্পাদনাযোগ্য। */
+  editableCell?: (cell: CellDef) => boolean;
+  /** সমন্বয় করা ঘরগুলো চিহ্নিত করে। */
+  highlightKeys?: Set<string>;
 }
 
 export default function ReportDocument({
   periodType, periodText, year, orgName, amirName, population, targetAnnual, targetHalfYearly,
   values, amirComment, signatureName, signatureDate, steps, compact, comments, showHeader = true,
+  onChange, editableCell, highlightKeys,
 }: ReportDocumentProps) {
   const vals = withAutos(values);
   const totalDawat = cellTotal(vals[TOTAL_DAWAT_KEY]);
@@ -85,7 +93,7 @@ export default function ReportDocument({
               {compact && sec.id !== step.sections[0].id && <div className="print-sec">{sec.title}</div>}
               {sec.tables.map((t, ti) => (
                 <div key={ti} id={`tbl-${sec.id}-${ti}`} className="scroll-mt-24">
-                  <ReportTable table={t} values={vals} compact={compact} comments={comments} />
+                  <ReportTable table={t} values={vals} compact={compact} comments={comments} onChange={onChange} editableCell={editableCell} highlightKeys={highlightKeys} />
                 </div>
               ))}
             </div>

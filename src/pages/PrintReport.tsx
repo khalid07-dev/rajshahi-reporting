@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Loader2, Printer } from "lucide-react";
 import { isAdmin, useAuth } from "../lib/auth";
-import { fetchCityAggregate, fetchMyReport, fetchReportAdmin, fetchReportValuesAdmin, fetchThanas } from "../lib/api";
-import { applyPrevPeriod, finalizeAggregatedValues } from "../lib/values";
+import { fetchCityAdjustments, fetchCityAggregate, fetchMyReport, fetchReportAdmin, fetchReportValuesAdmin, fetchThanas } from "../lib/api";
+import { applyCityAdjustments, applyPrevPeriod, finalizeAggregatedValues, valuesFromRows } from "../lib/values";
 import type { ReportValues } from "../lib/values";
 import { MONTHS_BN, periodLabelBn, toBn } from "../lib/bn";
 import ReportDocument from "../components/ReportDocument";
@@ -27,6 +27,7 @@ export default function PrintReport() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [values, setValues] = useState<ReportValues>({});
+  const [adjustedKeys, setAdjustedKeys] = useState<Set<string>>(new Set());
   const [meta, setMeta] = useState({
     periodType: "monthly", periodText: "", yearNum: new Date().getFullYear(),
     orgName: "", amirName: null as string | null, population: null as number | null,
@@ -53,13 +54,19 @@ export default function PrintReport() {
           if (kind === "monthly") { if (f === 1) { py = y - 1; pf = 12; pt = 12; } else { pf = f - 1; pt = f - 1; } }
           else if (kind === "half_yearly") { if (f === 1) { py = y - 1; pf = 7; pt = 12; } else { pf = 1; pt = 6; } }
           else { py = y - 1; pf = 1; pt = 12; }
-          const [agg, prevAgg, thanas] = await Promise.all([
+          const [agg, prevAgg, thanas, adj] = await Promise.all([
             fetchCityAggregate(y, f, t),
             fetchCityAggregate(py, pf, pt).catch(() => null),
             fetchThanas().catch(() => []),
+            fetchCityAdjustments(kind, y, f, t).catch(() => []),
           ]);
-          const vals = finalizeAggregatedValues(applyPrevPeriod(agg.values, prevAgg?.values ?? null));
+          const adjValues = valuesFromRows(adj.map((a) => ({
+            field_key: a.field_key, value_text: a.value_text, value_num: a.value_num,
+            value_pair_m: a.value_pair_m, value_pair_f: a.value_pair_f,
+          })));
+          const vals = finalizeAggregatedValues(applyCityAdjustments(applyPrevPeriod(agg.values, prevAgg?.values ?? null), adjValues));
           setValues(vals);
+          setAdjustedKeys(new Set(Object.keys(adjValues)));
           const pop = thanas.reduce((s, x) => s + (x.population ?? 0), 0);
           const ta = thanas.reduce((s, x) => s + (x.target_annual ?? 0), 0);
           const th = thanas.reduce((s, x) => s + (x.target_half_yearly ?? 0), 0);
@@ -151,6 +158,7 @@ export default function PrintReport() {
                 signatureDate={meta.signatureDate}
                 steps={steps}
                 compact
+                highlightKeys={adjustedKeys}
               />
             ) : (
               <>
@@ -174,6 +182,7 @@ export default function PrintReport() {
                   steps={steps}
                   compact
                   showHeader={false}
+                  highlightKeys={adjustedKeys}
                 />
               </>
             )}
