@@ -15,6 +15,8 @@ export default function ThanaDashboard() {
   const [year, setYear] = useState(new Date().getFullYear());
   const [month, setMonth] = useState(new Date().getMonth() + 1);
   const [openComments, setOpenComments] = useState<Record<string, { reviews: ReviewRow[]; fields: FieldCommentRow[] }>>({});
+  const [histYear, setHistYear] = useState<number | "all">("all");
+  const [histMonth, setHistMonth] = useState<number | "all">("all");
 
   const thana = user?.kind === "thana" ? user : null;
 
@@ -112,10 +114,27 @@ export default function ThanaDashboard() {
 
       {/* আগের রিপোর্টগুলো */}
       <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="text-[18px] font-bold text-pine-900 mb-3">আগের রিপোর্টগুলো</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <h2 className="text-[18px] font-bold text-pine-900">আগের রিপোর্টগুলো</h2>
+          <div className="flex gap-2">
+            <select value={histMonth === "all" ? "all" : histMonth} onChange={(e) => setHistMonth(e.target.value === "all" ? "all" : Number(e.target.value))}
+              className="rounded-lg border border-slate-300 px-3 py-2 text-[14px] bg-white">
+              <option value="all">সব মাস</option>
+              {MONTHS_BN.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
+            </select>
+            <select value={histYear === "all" ? "all" : histYear} onChange={(e) => setHistYear(e.target.value === "all" ? "all" : Number(e.target.value))}
+              className="rounded-lg border border-slate-300 px-3 py-2 text-[14px] bg-white">
+              <option value="all">সব বছর</option>
+              {years.map((y) => <option key={y} value={y}>{toBn(y)}</option>)}
+            </select>
+          </div>
+        </div>
         {reports.length === 0 && !loading && <p className="text-slate-500 text-[14.5px]">এখনো কোনো রিপোর্ট জমা দেওয়া হয়নি।</p>}
+        {reports.length > 0 && !loading && reports.filter((r) => (histYear === "all" || r.year === histYear) && (histMonth === "all" || r.month === histMonth)).length === 0 && (
+          <p className="text-slate-500 text-[14.5px]">এই সময়ের কোনো রিপোর্ট নেই।</p>
+        )}
         <div className="space-y-2">
-          {reports.map((r) => (
+          {reports.filter((r) => (histYear === "all" || r.year === histYear) && (histMonth === "all" || r.month === histMonth)).map((r) => (
             <div key={r.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 px-3 py-2.5">
               <FileText size={18} className="text-pine-700" />
               <span className="font-semibold text-[14.5px]">{MONTHS_BN[r.month - 1]} {toBn(r.year)}</span>
