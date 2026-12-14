@@ -50,7 +50,15 @@ export default function ThanaDashboard() {
 
   return (
     <div className="space-y-5">
-      <DeadlineBanner />
+      {!loading && (
+        <DeadlineBanner
+          ownDone={(() => {
+            const prev = new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1);
+            const r = reports.find((x) => x.year === prev.getFullYear() && x.month === prev.getMonth() + 1);
+            return !!r && r.status !== "draft" && r.status !== "needs_revision";
+          })()}
+        />
+      )}
       <div className="rounded-xl bg-gradient-to-r from-pine-900 to-pine-700 text-white p-5">
         <h1 className="text-[22px] font-bold">{thana.name}</h1>
         <p className="text-emerald-100 text-[14px] mt-1">থানা কোড: {thana.code} • মাসিক রিপোর্ট জমা ও যাচাইয়ের অবস্থা এখানে দেখা যাবে।</p>

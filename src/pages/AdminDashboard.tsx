@@ -17,6 +17,21 @@ export default function AdminDashboard() {
   const [query, setQuery] = useState("");
   const [reports, setReports] = useState<ReportRow[]>([]);
   const [loading, setLoading] = useState(true);
+  // ব্যানারের হিসাব আগের মাসের (যে মাসের শেষ তারিখ চলছে), বেছে নেওয়া মাসের নয়
+  const [bannerPending, setBannerPending] = useState<number | undefined>(undefined);
+
+  useEffect(() => {
+    const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    fetchReportsAdmin({ year: prev.getFullYear(), month: prev.getMonth() + 1 })
+      .then((rows) => {
+        const done = new Set(
+          rows.filter((r) => r.status !== "draft" && r.status !== "needs_revision").map((r) => r.thana_code),
+        );
+        setBannerPending(THANAS.filter((t) => !done.has(t.code)).length);
+      })
+      .catch(() => setBannerPending(undefined));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     setLoading(true);
@@ -53,7 +68,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-5">
-      <DeadlineBanner pendingCount={counts.missing + counts.submitted} />
+      {bannerPending !== undefined && <DeadlineBanner pendingCount={bannerPending} />}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[22px] font-bold text-pine-950">অ্যাডমিন ড্যাশবোর্ড</h1>
         <div className="flex gap-2">
