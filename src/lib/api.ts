@@ -544,7 +544,7 @@ export async function fetchPlans(
   const sb = mustSupabase();
   const { data, error } = await sb.from("plans").select("*")
     .eq("period_kind", kind).eq("year", year).eq("month_from", monthFrom)
-    .order("created_at");
+    .order("indicator_label");
   if (error) throw error;
   return (data ?? []) as PlanRow[];
 }
