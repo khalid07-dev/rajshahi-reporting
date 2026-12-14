@@ -10,6 +10,7 @@ import {
   resendAdminCode,
   verifyAdminCode,
 } from "../lib/api";
+import { toBn } from "../lib/bn";
 
 export default function UserManage() {
   const [admins, setAdmins] = useState<{ user_id: string; email: string; role: string }[]>([]);
@@ -295,7 +296,7 @@ export default function UserManage() {
           <select value={deadlineDay} onChange={(e) => setDeadlineDayState(Number(e.target.value))}
             className="rounded-lg border border-slate-300 px-3 py-2 text-[14.5px] bg-white">
             {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
-              <option key={d} value={d}>{d} তারিখ</option>
+              <option key={d} value={d}>{toBn(d)} তারিখ</option>
             ))}
           </select>
           <button onClick={async () => {

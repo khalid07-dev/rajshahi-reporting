@@ -121,7 +121,7 @@ export default function Statistics() {
             <div className="mx-auto max-w-2xl"><PlanVsActualChart items={items} /></div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
             <table className="w-full text-[14.5px]">
               <thead>
                 <tr className="bg-slate-50 text-left text-slate-500">

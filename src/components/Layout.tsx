@@ -63,12 +63,12 @@ export default function Layout() {
               {user.kind === "thana" && (
                 <>
                   <NavLink to="/reports/new" className={navCls}><FileText size={16} /> নতুন রিপোর্ট</NavLink>
-                  <NavLink to="/city" className={navCls}><BarChart3 size={16} /> মহানগরী রিপোর্ট</NavLink>
+                  <NavLink to="/city" end className={navCls}><BarChart3 size={16} /> মহানগরী রিপোর্ট</NavLink>
                 </>
               )}
               {admin && (
                 <>
-                  <NavLink to="/city" className={navCls}><BarChart3 size={16} /> মহানগরী রিপোর্ট</NavLink>
+                  <NavLink to="/city" end className={navCls}><BarChart3 size={16} /> মহানগরী রিপোর্ট</NavLink>
                   <NavLink to="/city/half-yearly" className={navCls}><BarChart3 size={16} /> ষান্মাসিক</NavLink>
                   <NavLink to="/city/annual" className={navCls}><BarChart3 size={16} /> বার্ষিক</NavLink>
                   <NavLink to="/plan" className={navCls}><ClipboardList size={16} /> পরিকল্পনা</NavLink>

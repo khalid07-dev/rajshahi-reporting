@@ -163,7 +163,7 @@ export default function Plan() {
         {msg && <p className="text-[14px] font-medium text-pine-800">{msg}</p>}
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
         <div className="px-5 py-3 border-b border-slate-100 font-bold text-pine-950">
           {periodLabel(kind, year, month, half)} পরিকল্পনা ({toBn(plans.length)}টি সূচক)
         </div>

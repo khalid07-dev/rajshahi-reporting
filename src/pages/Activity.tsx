@@ -5,12 +5,37 @@ import { formatDateBn } from "../lib/bn";
 
 const ACTION_BN: Record<string, string> = {
   report_submitted: "রিপোর্ট জমা",
+  submitted: "রিপোর্ট জমা",
+  resubmitted: "রিপোর্ট পুনরায় জমা",
+  draft_saved: "খসড়া সংরক্ষণ",
   report_approved: "রিপোর্ট অনুমোদন",
+  approved: "রিপোর্ট অনুমোদন",
   report_returned: "রিপোর্ট ফেরত",
+  returned: "রিপোর্ট ফেরত",
+  under_review: "যাচাই শুরু",
   thana_password_generated: "থানার পাসওয়ার্ড তৈরি",
+  password_generated: "পাসওয়ার্ড তৈরি",
   thana_unlocked: "থানার লক খোলা",
   city_adjustment: "মহানগরী সংখ্যা সমন্বয়",
+  city_adjusted: "মহানগরী সংখ্যা সমন্বয়",
+  login: "লগইন",
+  login_failed: "ব্যর্থ লগইন চেষ্টা",
+  logout: "লগআউট",
+  thana_added: "নতুন থানা যোগ",
+  admin_added: "নতুন অ্যাডমিন যোগ",
 };
+
+function cleanDetail(detail: string | null): string {
+  if (!detail) return "—";
+  // ভেতরের ফিল্ড-কোড (যেমন k2b_reached_f) দেখানো হবে না
+  const cleaned = detail
+    .replace(/[a-z][a-z0-9]*(_[a-z0-9]+)+/g, "")
+    .replace(/\s*[:;,]\s*(?=[,;]|$)/g, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/^[\s:;,.-]+|[\s:;,.-]+$/g, "")
+    .trim();
+  return cleaned || "—";
+}
 
 export default function Activity() {
   const [rows, setRows] = useState<ActivityRow[]>([]);
@@ -33,7 +58,7 @@ export default function Activity() {
           কে কখন রিপোর্ট জমা, অনুমোদন, ফেরত বা অন্য গুরুত্বপূর্ণ কাজ করেছেন — সব এক জায়গায়।
         </p>
       </div>
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
         {loading ? (
           <p className="p-5 text-slate-500 flex items-center gap-2"><Loader2 className="animate-spin" size={16} /> লোড হচ্ছে…</p>
         ) : rows.length === 0 ? (
@@ -56,7 +81,7 @@ export default function Activity() {
                       {ACTION_BN[r.action] ?? r.action}
                     </span>
                   </td>
-                  <td className="px-5 py-3">{r.detail ?? "—"}</td>
+                  <td className="px-5 py-3">{cleanDetail(r.detail)}</td>
                 </tr>
               ))}
             </tbody>
