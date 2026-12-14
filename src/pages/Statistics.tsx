@@ -102,9 +102,9 @@ export default function Statistics() {
       ) : (
         <>
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex flex-wrap items-center gap-6">
+            <div className="flex flex-wrap items-center justify-center gap-8">
               <ProgressRing pct={overall} label="সামগ্রিক বাস্তবায়ন" />
-              <div className="flex flex-wrap gap-6">
+              <div className="flex flex-wrap justify-center gap-8">
                 {items.slice(0, 6).map((i) => (
                   <ProgressRing
                     key={i.label}
@@ -118,7 +118,7 @@ export default function Statistics() {
 
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="font-bold text-pine-950 mb-4">পরিকল্পনা বনাম বাস্তবায়ন</h2>
-            <PlanVsActualChart items={items} />
+            <div className="mx-auto max-w-2xl"><PlanVsActualChart items={items} /></div>
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
@@ -173,7 +173,7 @@ export default function Statistics() {
             ))}
           </select>
         </div>
-        <TrendChart points={trend} target={kind === "monthly" && trendPlan ? Number(trendPlan.target_value) : null} />
+        <div className="mx-auto max-w-3xl"><TrendChart points={trend} target={kind === "monthly" && trendPlan ? Number(trendPlan.target_value) : null} /></div>
         <p className="text-[13px] text-slate-400 mt-2">
           শুধু অনুমোদিত রিপোর্টের মাসগুলোতে বার দেখা যাবে; জমা/যাচাই চলমান মাস ফাঁকা থাকবে।
         </p>

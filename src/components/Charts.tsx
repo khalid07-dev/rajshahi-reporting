@@ -131,7 +131,7 @@ export function ProgressRing({ pct, label }: { pct: number | null; label: string
   const color = pct === null ? "#cbd5e1" : pct >= 100 ? "#0d6e4f" : pct >= 70 ? "#d97706" : "#dc2626";
   return (
     <div className="flex flex-col items-center gap-1.5">
-      <svg width={88} height={88} viewBox="0 0 88 88">
+      <svg width={76} height={76} viewBox="0 0 88 88">
         <circle cx={44} cy={44} r={r} fill="none" stroke="#e2e8f0" strokeWidth={9} />
         <circle
           cx={44}
