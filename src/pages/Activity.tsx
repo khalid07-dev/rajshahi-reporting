@@ -23,6 +23,7 @@ const ACTION_BN: Record<string, string> = {
   logout: "লগআউট",
   thana_added: "নতুন থানা যোগ",
   admin_added: "নতুন অ্যাডমিন যোগ",
+  city_adjustment_removed: "মহানগরী সমন্বয় প্রত্যাহার",
 };
 
 function cleanDetail(detail: string | null): string {
@@ -78,7 +79,7 @@ export default function Activity() {
                   <td className="px-5 py-3 whitespace-nowrap text-slate-500">{formatDateBn(r.created_at)}</td>
                   <td className="px-5 py-3">
                     <span className="rounded-full bg-pine-50 border border-pine-200 px-2.5 py-0.5 text-[12.5px] font-semibold text-pine-800">
-                      {ACTION_BN[r.action] ?? r.action}
+                      {ACTION_BN[r.action] ?? "অন্যান্য কার্যক্রম"}
                     </span>
                   </td>
                   <td className="px-5 py-3">{cleanDetail(r.detail)}</td>
