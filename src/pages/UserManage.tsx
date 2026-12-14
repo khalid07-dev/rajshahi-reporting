@@ -71,7 +71,7 @@ export default function UserManage() {
     setPendingEmail(res.email);
     setPendingRole(role);
     setCode("");
-    setMsg(`${res.email} ইমেইলে যাচাই কোড পাঠানো হয়েছে। কোডটি নিচে বসালেই ${role === "super_admin" ? "সুপার অ্যাডমিন" : "অ্যাডমিন"} যোগ সম্পন্ন হবে।`);
+    setMsg(`${res.email} ইমেইলে যাচাই বার্তা পাঠানো হয়েছে। ইমেইলের লিংকে ক্লিক করলেই, অথবা কোড এলে নিচে কোড বসালেই, ${role === "super_admin" ? "সুপার অ্যাডমিন" : "অ্যাডমিন"} যোগ সম্পন্ন হবে।`);
     load();
   }
 
@@ -162,7 +162,7 @@ export default function UserManage() {
       </h1>
       <p className="text-[14px] text-slate-600">
         এখান থেকে নতুন অ্যাডমিন ও সুপার অ্যাডমিন যোগ করা যায়। ইমেইল ও পাসওয়ার্ড (কমপক্ষে ১০ অক্ষর) দিয়ে
-        যোগ করলে ঐ ইমেইলে একটি যাচাই কোড যাবে — কোডটি বসালেই যোগ সম্পন্ন হবে।
+        যোগ করলে ঐ ইমেইলে যাচাই বার্তা যাবে — ইমেইলের লিংকে ক্লিক করলেই, অথবা কোড এলে কোডটি বসালেই, যোগ সম্পন্ন হবে।
       </p>
       {msg && <p className="rounded-lg bg-emerald-50 border border-emerald-300 px-3 py-2 text-[14px] text-emerald-800">{msg}</p>}
       {err && <p className="rounded-lg bg-red-50 border border-red-300 px-3 py-2 text-[14px] text-red-800">{err}</p>}
@@ -196,7 +196,7 @@ export default function UserManage() {
           </button>
         </div>
         <p className="text-[13px] text-slate-500">
-          যোগ করার পর ঐ ইমেইলে যাচাই কোড যাবে। কোড না বসানো পর্যন্ত তিনি লগইন করতে পারবেন না।
+          যোগ করার পর ঐ ইমেইলে যাচাই বার্তা যাবে। যাচাই সম্পন্ন না হওয়া পর্যন্ত তিনি লগইন করতে পারবেন না।
         </p>
       </form>
 
@@ -206,7 +206,7 @@ export default function UserManage() {
             <MailCheck size={18} /> ইমেইলের কোড বসান
           </h2>
           <p className="text-[14px] text-amber-900">
-            {pendingEmail} ইমেইলে পাঠানো কোডটি বসান — তাহলেই{" "}
+            {pendingEmail} ইমেইলে যাচাই বার্তা গেছে। ইমেইলের লিংকে ক্লিক করলেই সম্পন্ন হবে; কোড এলে কোডটি এখানে বসালেও হবে — তাহলেই{" "}
             {pendingRole === "super_admin" ? "সুপার অ্যাডমিন" : "অ্যাডমিন"} যোগ সম্পন্ন হবে।
           </p>
           <div className="flex flex-wrap gap-3 items-end">
