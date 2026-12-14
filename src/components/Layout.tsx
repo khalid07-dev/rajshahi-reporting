@@ -34,7 +34,7 @@ export default function Layout() {
   return (
     <div className="min-h-screen flex flex-col">
       <header className="bg-gradient-to-r from-pine-950 via-pine-900 to-pine-800 text-white border-b-4 border-gold-500 no-print">
-        <div className="mx-auto max-w-7xl px-4">
+        <div className="mx-auto max-w-7xl px-5 sm:px-10 lg:px-14">
           <div className="flex items-center justify-between gap-3 py-3">
             <Link to="/" className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gold-500 text-pine-950">
@@ -84,7 +84,7 @@ export default function Layout() {
           )}
         </div>
       </header>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-6 sm:px-10 lg:px-14">
         <Outlet />
       </main>
       <footer className="border-t border-slate-200 bg-white py-4 text-center text-[13px] text-slate-500 no-print">
