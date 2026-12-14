@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Loader2, Printer } from "lucide-react";
+import { ArrowLeft, Download, Loader2, Printer } from "lucide-react";
 import { isAdmin, useAuth } from "../lib/auth";
 import { fetchCityAdjustments, fetchCityAggregate, fetchMyReport, fetchReportAdmin, fetchReportValuesAdmin, fetchThanas } from "../lib/api";
 import { applyCityAdjustments, applyPrevPeriod, finalizeAggregatedValues, valuesFromRows } from "../lib/values";
@@ -25,6 +25,8 @@ export default function PrintReport() {
   const [search] = useSearchParams();
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
+  const [downloading, setDownloading] = useState(false);
+  const [pdfMsg, setPdfMsg] = useState("");
   const [error, setError] = useState("");
   const [values, setValues] = useState<ReportValues>({});
   const [adjustedKeys, setAdjustedKeys] = useState<Set<string>>(new Set());
@@ -114,6 +116,53 @@ export default function PrintReport() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, isCity, user?.kind]);
 
+  // সরাসরি A4 PDF ডাউনলোড — ন্যারো মার্জিনে (৭ মিমি) পুরো পেজ জুড়ে কন্টেন্ট।
+  async function downloadPdf() {
+    const area = document.querySelector<HTMLElement>(".print-area");
+    if (!area || downloading) return;
+    setDownloading(true);
+    setPdfMsg("");
+    try {
+      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+        import("html2canvas"),
+        import("jspdf"),
+      ]);
+      area.classList.add("pdf-capture");
+      // ফন্ট/লেআউট স্থির হওয়ার জন্য এক ফ্রেম অপেক্ষা
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const pages = Array.from(area.querySelectorAll<HTMLElement>(".print-page"));
+      const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+      const margin = 7; // ন্যারো মার্জিন (মিমি)
+      const pageW = 210 - margin * 2;
+      const pageH = 297 - margin * 2;
+      for (let i = 0; i < pages.length; i++) {
+        const canvas = await html2canvas(pages[i], {
+          scale: 2.5,
+          backgroundColor: "#ffffff",
+          useCORS: true,
+          logging: false,
+        });
+        const img = canvas.toDataURL("image/jpeg", 0.95);
+        let w = pageW;
+        let h = (canvas.height / canvas.width) * w;
+        if (h > pageH) {
+          h = pageH;
+          w = (canvas.width / canvas.height) * h;
+        }
+        if (i > 0) pdf.addPage("a4", "portrait");
+        pdf.addImage(img, "JPEG", margin + (pageW - w) / 2, margin, w, h);
+      }
+      const fileName = `${meta.orgName}-${meta.periodText}-${meta.yearNum}.pdf`.replace(/\s+/g, "-");
+      pdf.save(fileName);
+      setPdfMsg("PDF ডাউনলোড হয়ে গেছে (A4, ন্যারো মার্জিন)।");
+    } catch {
+      setPdfMsg("PDF তৈরি করা যায়নি — প্রিন্ট বোতাম দিয়ে PDF সংরক্ষণ করুন।");
+    } finally {
+      area.classList.remove("pdf-capture");
+      setDownloading(false);
+    }
+  }
+
   const footerLeft = useMemo(
     () => `${meta.periodText}, ${toBn(meta.yearNum)} • ${meta.orgName}`,
     [meta.periodText, meta.yearNum, meta.orgName],
@@ -131,11 +180,17 @@ export default function PrintReport() {
           <ArrowLeft size={15} /> ফিরে যান
         </Link>
         <button onClick={() => window.print()} className="flex items-center gap-1.5 rounded-lg bg-pine-700 text-white px-5 py-2 text-[14.5px] font-bold">
-          <Printer size={16} /> প্রিন্ট / PDF সংরক্ষণ করুন
+          <Printer size={16} /> প্রিন্ট করুন
+        </button>
+        <button onClick={downloadPdf} disabled={downloading} className="flex items-center gap-1.5 rounded-lg bg-emerald-600 text-white px-5 py-2 text-[14.5px] font-bold disabled:opacity-60">
+          {downloading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+          {downloading ? "PDF তৈরি হচ্ছে…" : "PDF ডাউনলোড"}
         </button>
         <p className="text-[13.5px] text-slate-600">
-          প্রিন্ট ডায়ালগে Paper size: <b>A4</b>, Margins: <b>Default</b>, "Background graphics" চালু রাখুন। PDF হবে ৮ পেজের — এপিঠ-ওপিঠ ছাপালে ৪টি A4 কাগজ লাগবে।
+          PDF হবে <b>A4</b> সাইজের, ন্যারো মার্জিনে পুরো পেজ জুড়ে — মোট ৮ পেজ, এপিঠ-ওপিঠ ছাপালে ৪টি A4 কাগজ লাগবে।
+          প্রিন্ট করলে ডায়ালগে Paper size: <b>A4</b>, Margins: <b>Narrow</b> রাখুন।
         </p>
+        {pdfMsg && <p className="w-full text-[13.5px] font-semibold text-emerald-800">{pdfMsg}</p>}
       </div>
 
       {/* প্রিন্ট এলাকা — ৮টি A4 পেজ (মূল রিপোর্টের ৮ পেজ, প্রতি পেজে ১ ধাপ) */}

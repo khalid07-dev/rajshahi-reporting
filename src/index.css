@@ -41,14 +41,14 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 /* ---------- প্রিন্ট (A4, ৮ পেজ — মূল রিপোর্টের ৮ পেজ, এপিঠ-ওপিঠে ৪ কাগজ) ---------- */
 @media print {
-  @page { size: A4; margin: 12mm 10mm; }
+  @page { size: A4; margin: 8mm 7mm; }
   html, body { background: #fff !important; overflow: visible !important; }
   body { font-size: 8pt; line-height: 1.2; color: #000; }
   .no-print { display: none !important; }
   .print-area { display: block !important; }
   .print-page { page-break-after: always; }
   .print-page:last-child { page-break-after: auto; }
-  .print-table { width: 100%; border-collapse: collapse; font-size: 7pt; }
+  .print-table { width: 100%; border-collapse: collapse; font-size: 7.5pt; }
   .print-table th, .print-table td { border: 0.6pt solid #444; padding: 0.8pt 2.5pt; text-align: center; vertical-align: middle; line-height: 1.12; }
   .print-table td.lbl, .print-table th.lbl { text-align: left; }
   .print-table th { background: #e8e8e8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: 700; }
@@ -81,3 +81,21 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   .print-area .print-comment { font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
   .print-area .print-sig { display: flex; flex-direction: column; align-items: flex-end; margin-top: 18px; font-size: 13px; }
 }
+
+/* PDF ডাউনলোডের সময় ক্যাপচার মোড — A4 পেজের পুরো প্রস্থ, ন্যারো মার্জিন */
+.print-area.pdf-capture .print-page {
+  width: 794px; max-width: none; margin: 0; padding: 26px 24px;
+  border: none; border-radius: 0; box-shadow: none; background: #fff;
+}
+.print-area.pdf-capture .print-table { font-size: 10.5px; }
+.print-area.pdf-capture .print-table th, .print-area.pdf-capture .print-table td {
+  border: 0.6pt solid #444; padding: 1.5px 3.5px; line-height: 1.18;
+}
+.print-area.pdf-capture .print-table th { background: #e8e8e8; }
+.print-area.pdf-capture .print-sec { font-size: 12.5px; margin: 5px 0 2px; }
+.print-area.pdf-capture .print-note { font-size: 10px; }
+.print-area.pdf-capture .print-h h1 { font-size: 17px; }
+.print-area.pdf-capture .print-h h2 { font-size: 14px; }
+.print-area.pdf-capture .print-meta { font-size: 12px; }
+.print-area.pdf-capture .print-footer { font-size: 10px; }
+.print-area.pdf-capture .print-comment { font-size: 11.5px; }
