@@ -1,21 +1,34 @@
 import { useEffect, useState } from "react";
-import { Loader2, ShieldCheck, Trash2, UserPlus } from "lucide-react";
-import { listAdminRoles, removeAdminRole, setAdminRole } from "../lib/api";
+import { KeyRound, Loader2, MailCheck, Settings, Trash2, UserPlus } from "lucide-react";
+import {
+  createAdminAccount,
+  listAdminRoles,
+  removeAdminRole,
+  resendAdminCode,
+  verifyAdminCode,
+} from "../lib/api";
 
 export default function UserManage() {
   const [admins, setAdmins] = useState<{ user_id: string; email: string; role: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [role, setRole] = useState<"super_admin" | "admin">("admin");
   const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  // কোড যাচাই বাকি থাকলে ঐ ইমেইল এখানে থাকে
+  const [pendingEmail, setPendingEmail] = useState("");
+  const [pendingRole, setPendingRole] = useState<"super_admin" | "admin">("admin");
+  const [code, setCode] = useState("");
+  const [verifying, setVerifying] = useState(false);
 
   async function load() {
     setLoading(true);
     try {
       setAdmins(await listAdminRoles());
     } catch {
-      setMsg("তালিকা লোড করা যায়নি।");
+      setErr("তালিকা লোড করা যায়নি।");
     } finally {
       setLoading(false);
     }
@@ -26,16 +39,59 @@ export default function UserManage() {
   async function addAdmin(e: React.FormEvent) {
     e.preventDefault();
     setMsg("");
-    setBusy(true);
-    const res = await setAdminRole(email, role);
-    setBusy(false);
-    if (!res.ok) {
-      setMsg(res.error ?? "রোল দেওয়া যায়নি। প্রথমে Supabase Auth-এ ঐ ইমেইলে অ্যাকাউন্ট (ইমেইল+পাসওয়ার্ড) তৈরি করতে হবে।");
+    setErr("");
+    if (password.length < 10) {
+      setErr("পাসওয়ার্ড কমপক্ষে ১০ অক্ষরের হতে হবে।");
       return;
     }
-    setMsg(`${email}-কে ${role === "super_admin" ? "সুপার অ্যাডমিন" : "অ্যাডমিন"} রোল দেওয়া হয়েছে।`);
+    setBusy(true);
+    const res = await createAdminAccount(email, password, role);
+    setBusy(false);
+    if (res.state === "error") {
+      setErr(res.error);
+      return;
+    }
+    setPassword("");
+    if (res.state === "done") {
+      setMsg(`${res.email}-কে ${role === "super_admin" ? "সুপার অ্যাডমিন" : "অ্যাডমিন"} হিসেবে যোগ করা হয়েছে। এখন তিনি এই ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করতে পারবেন।`);
+      setEmail("");
+      load();
+      return;
+    }
+    setPendingEmail(res.email);
+    setPendingRole(role);
+    setCode("");
+    setMsg(`${res.email} ইমেইলে যাচাই কোড পাঠানো হয়েছে। কোডটি নিচে বসালেই ${role === "super_admin" ? "সুপার অ্যাডমিন" : "অ্যাডমিন"} যোগ সম্পন্ন হবে।`);
+    load();
+  }
+
+  async function verifyCode(e: React.FormEvent) {
+    e.preventDefault();
+    setMsg("");
+    setErr("");
+    setVerifying(true);
+    const res = await verifyAdminCode(pendingEmail, code);
+    setVerifying(false);
+    if (!res.ok) {
+      setErr(res.error ?? "কোড যাচাই হয়নি।");
+      return;
+    }
+    setMsg(`সম্পন্ন — ${pendingEmail} এখন ${pendingRole === "super_admin" ? "সুপার অ্যাডমিন" : "অ্যাডমিন"}। তিনি ইমেইল ও দেওয়া পাসওয়ার্ড দিয়ে লগইন করতে পারবেন।`);
+    setPendingEmail("");
+    setCode("");
     setEmail("");
     load();
+  }
+
+  async function resendCode() {
+    setMsg("");
+    setErr("");
+    const res = await resendAdminCode(pendingEmail);
+    if (!res.ok) {
+      setErr(res.error ?? "কোড পাঠানো যায়নি।");
+      return;
+    }
+    setMsg(`${pendingEmail} ইমেইলে নতুন কোড পাঠানো হয়েছে।`);
   }
 
   async function remove(emailToRemove: string) {
@@ -45,37 +101,85 @@ export default function UserManage() {
       setMsg("রোল তুলে নেওয়া হয়েছে।");
       load();
     } catch {
-      setMsg("রোল তোলা যায়নি।");
+      setErr("রোল তোলা যায়নি।");
     }
   }
 
+  const inputCls =
+    "w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[14.5px] focus:outline-none focus:ring-2 focus:ring-pine-600";
+
   return (
     <div className="space-y-5">
-      <h1 className="text-[22px] font-bold text-pine-950 flex items-center gap-2"><ShieldCheck size={22} /> ব্যবহারকারী ব্যবস্থাপনা (সুপার অ্যাডমিন)</h1>
+      <h1 className="text-[22px] font-bold text-pine-950 flex items-center gap-2">
+        <Settings size={22} /> সেটিংস
+      </h1>
       <p className="text-[14px] text-slate-600">
-        অ্যাডমিন হতে হলে প্রথমে Supabase Dashboard → Authentication-এ ঐ ইমেইলে একটি অ্যাকাউন্ট (ইমেইল+পাসওয়ার্ড) তৈরি করতে হবে,
-        তারপর এখানে ইমেইল দিয়ে রোল দিতে হবে। রোল ছাড়া কেউ অ্যাডমিন লগইন করতে পারবে না।
+        এখান থেকে নতুন অ্যাডমিন ও সুপার অ্যাডমিন যোগ করা যায়। ইমেইল ও পাসওয়ার্ড (কমপক্ষে ১০ অক্ষর) দিয়ে
+        যোগ করলে ঐ ইমেইলে একটি যাচাই কোড যাবে — কোডটি বসালেই যোগ সম্পন্ন হবে।
       </p>
       {msg && <p className="rounded-lg bg-emerald-50 border border-emerald-300 px-3 py-2 text-[14px] text-emerald-800">{msg}</p>}
+      {err && <p className="rounded-lg bg-red-50 border border-red-300 px-3 py-2 text-[14px] text-red-800">{err}</p>}
 
-      <form onSubmit={addAdmin} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm flex flex-wrap gap-3 items-end">
-        <div className="flex-1 min-w-[220px]">
-          <label className="mb-1 block text-[13.5px] font-semibold text-slate-700">অ্যাডমিনের ইমেইল</label>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="admin@example.com"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[14.5px] focus:outline-none focus:ring-2 focus:ring-pine-600" />
+      <form onSubmit={addAdmin} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+        <h2 className="text-[16px] font-bold text-pine-900 flex items-center gap-2">
+          <UserPlus size={18} /> অ্যাডমিন / সুপার অ্যাডমিন যোগ করুন
+        </h2>
+        <div className="flex flex-wrap gap-3 items-end">
+          <div className="flex-1 min-w-[220px]">
+            <label className="mb-1 block text-[13.5px] font-semibold text-slate-700">ইমেইল</label>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required
+              placeholder="admin@example.com" className={inputCls} />
+          </div>
+          <div className="flex-1 min-w-[220px]">
+            <label className="mb-1 block text-[13.5px] font-semibold text-slate-700">পাসওয়ার্ড (কমপক্ষে ১০ অক্ষর)</label>
+            <input type="text" value={password} onChange={(e) => setPassword(e.target.value)} required
+              minLength={10} placeholder="নিজে লিখে দিন" autoComplete="off" className={inputCls} />
+          </div>
+          <div>
+            <label className="mb-1 block text-[13.5px] font-semibold text-slate-700">রোল</label>
+            <select value={role} onChange={(e) => setRole(e.target.value as "super_admin" | "admin")}
+              className="rounded-lg border border-slate-300 px-3 py-2.5 text-[14.5px] bg-white">
+              <option value="admin">অ্যাডমিন</option>
+              <option value="super_admin">সুপার অ্যাডমিন</option>
+            </select>
+          </div>
+          <button disabled={busy}
+            className="flex items-center gap-1.5 rounded-lg bg-pine-700 text-white px-5 py-2.5 text-[14.5px] font-bold disabled:opacity-60">
+            <UserPlus size={16} /> {busy ? "যোগ করা হচ্ছে…" : "যোগ করুন"}
+          </button>
         </div>
-        <div>
-          <label className="mb-1 block text-[13.5px] font-semibold text-slate-700">রোল</label>
-          <select value={role} onChange={(e) => setRole(e.target.value as "super_admin" | "admin")}
-            className="rounded-lg border border-slate-300 px-3 py-2.5 text-[14.5px] bg-white">
-            <option value="admin">অ্যাডমিন</option>
-            <option value="super_admin">সুপার অ্যাডমিন</option>
-          </select>
-        </div>
-        <button disabled={busy} className="flex items-center gap-1.5 rounded-lg bg-pine-700 text-white px-5 py-2.5 text-[14.5px] font-bold disabled:opacity-60">
-          <UserPlus size={16} /> {busy ? "দেওয়া হচ্ছে…" : "রোল দিন"}
-        </button>
+        <p className="text-[13px] text-slate-500">
+          যোগ করার পর ঐ ইমেইলে যাচাই কোড যাবে। কোড না বসানো পর্যন্ত তিনি লগইন করতে পারবেন না।
+        </p>
       </form>
+
+      {pendingEmail && (
+        <form onSubmit={verifyCode} className="rounded-xl border border-amber-300 bg-amber-50 p-4 shadow-sm space-y-3">
+          <h2 className="text-[16px] font-bold text-amber-900 flex items-center gap-2">
+            <MailCheck size={18} /> ইমেইলের কোড বসান
+          </h2>
+          <p className="text-[14px] text-amber-900">
+            {pendingEmail} ইমেইলে পাঠানো কোডটি বসান — তাহলেই{" "}
+            {pendingRole === "super_admin" ? "সুপার অ্যাডমিন" : "অ্যাডমিন"} যোগ সম্পন্ন হবে।
+          </p>
+          <div className="flex flex-wrap gap-3 items-end">
+            <div className="min-w-[200px]">
+              <label className="mb-1 block text-[13.5px] font-semibold text-amber-900">যাচাই কোড</label>
+              <input value={code} onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, ""))}
+                required inputMode="numeric" placeholder="৬ সংখ্যার কোড"
+                className="w-full rounded-lg border border-amber-300 bg-white px-3 py-2.5 text-[16px] tracking-[0.3em] focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <button disabled={verifying}
+              className="flex items-center gap-1.5 rounded-lg bg-amber-600 text-white px-5 py-2.5 text-[14.5px] font-bold disabled:opacity-60">
+              <KeyRound size={16} /> {verifying ? "যাচাই হচ্ছে…" : "কোড যাচাই করুন"}
+            </button>
+            <button type="button" onClick={resendCode}
+              className="text-[13.5px] font-semibold text-amber-800 hover:underline">
+              কোড আসেনি? আবার পাঠান
+            </button>
+          </div>
+        </form>
+      )}
 
       <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <h2 className="text-[16px] font-bold text-pine-900 mb-3">বর্তমান অ্যাডমিনরা</h2>

@@ -68,7 +68,8 @@ export default function App() {
           <Route path="/city/half-yearly" element={<RequireAuth><CityReport kind="half_yearly" /></RequireAuth>} />
           <Route path="/city/annual" element={<RequireAuth><CityReport kind="annual" /></RequireAuth>} />
           <Route path="/thanas" element={<RequireAdmin><ThanaManage /></RequireAdmin>} />
-          <Route path="/users" element={<RequireSuperAdmin><UserManage /></RequireSuperAdmin>} />
+          <Route path="/settings" element={<RequireSuperAdmin><UserManage /></RequireSuperAdmin>} />
+          <Route path="/users" element={<Navigate to="/settings" replace />} />
           <Route path="/print/report/:id" element={<RequireAuth><PrintReport /></RequireAuth>} />
           <Route path="/print/city/:year/:from/:to" element={<RequireAdmin><PrintReport /></RequireAdmin>} />
           <Route path="*" element={<Navigate to="/" replace />} />

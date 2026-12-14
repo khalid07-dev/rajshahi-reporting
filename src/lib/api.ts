@@ -2,7 +2,7 @@
 // অ্যাডমিন সরাসরি টেবিল পড়ে (RLS: authenticated + রোল); থানা সব কাজ
 // SECURITY DEFINER RPC দিয়ে করে (টোকেন দিয়ে যাচাই), যাতে এক থানা অন্য
 // থানার রিপোর্ট কখনো দেখতে না পারে।
-import { supabase } from "./supabase";
+import { createEphemeralClient, supabase } from "./supabase";
 import type { FieldValue, ReportValues } from "./values";
 import { valuesFromRows, valuesToRows } from "./values";
 
@@ -363,4 +363,85 @@ export async function removeAdminRole(email: string): Promise<void> {
   const sb = mustSupabase();
   const { error } = await sb.rpc("admin_remove_role", { p_email: email.trim() });
   if (error) throw error;
+}
+
+// --- নতুন অ্যাডমিন/সুপার অ্যাডমিন যোগ (সেটিংস) ---
+// সুপার অ্যাডমিন ইমেইল + পাসওয়ার্ড (কমপক্ষে ১০ অক্ষর) দিয়ে অ্যাকাউন্ট তৈরি করেন;
+// ঐ ইমেইলে যাচাই কোড যায়, কোড বসালেই অ্যাডমিন যোগ সম্পন্ন হয়।
+export type AddAdminResult =
+  | { state: "code_sent"; email: string }
+  | { state: "done"; email: string }
+  | { state: "error"; error: string };
+
+export async function createAdminAccount(
+  email: string,
+  password: string,
+  role: "super_admin" | "admin",
+): Promise<AddAdminResult> {
+  const cleanEmail = email.trim().toLowerCase();
+  if (password.length < 10) {
+    return { state: "error", error: "পাসওয়ার্ড কমপক্ষে ১০ অক্ষরের হতে হবে।" };
+  }
+  const client = createEphemeralClient();
+  if (!client) return { state: "error", error: "Supabase সংযোগ নেই।" };
+
+  const { data, error } = await client.auth.signUp({ email: cleanEmail, password });
+  const alreadyRegistered =
+    (error && /already|registered|exists/i.test(error.message)) ||
+    (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0);
+
+  if (error && !alreadyRegistered) {
+    if (/password/i.test(error.message)) {
+      return { state: "error", error: "পাসওয়ার্ড গ্রহণ হয়নি — কমপক্ষে ১০ অক্ষরের শক্ত পাসওয়ার্ড দিন।" };
+    }
+    if (/rate|limit/i.test(error.message)) {
+      return { state: "error", error: "ইমেইল পাঠানোর সীমা শেষ — কিছুক্ষণ পর আবার চেষ্টা করুন।" };
+    }
+    return { state: "error", error: "অ্যাকাউন্ট তৈরি করা যায়নি। ইমেইলটি ঠিক আছে কিনা দেখুন।" };
+  }
+
+  // অ্যাকাউন্ট তৈরি হয়েছে (বা আগেই ছিল) — এখন রোল বসানো হয়।
+  // কোড যাচাই না হওয়া পর্যন্ত ঐ অ্যাকাউন্টে লগইন করা যাবে না।
+  const roleRes = await setAdminRole(cleanEmail, role);
+  if (!roleRes.ok) {
+    return { state: "error", error: roleRes.error ?? "রোল দেওয়া যায়নি।" };
+  }
+
+  if (data?.session) {
+    // ইমেইল যাচাই বন্ধ থাকলে অ্যাকাউন্ট সরাসরি সক্রিয় হয়ে যায়।
+    await client.auth.signOut();
+    return { state: "done", email: cleanEmail };
+  }
+  if (alreadyRegistered) {
+    // আগের অ্যাকাউন্ট থাকলে নতুন যাচাই কোড পাঠানো হয়।
+    await client.auth.resend({ type: "signup", email: cleanEmail });
+  }
+  return { state: "code_sent", email: cleanEmail };
+}
+
+export async function verifyAdminCode(email: string, code: string): Promise<{ ok: boolean; error?: string }> {
+  const client = createEphemeralClient();
+  if (!client) return { ok: false, error: "Supabase সংযোগ নেই।" };
+  const { error } = await client.auth.verifyOtp({
+    email: email.trim().toLowerCase(),
+    token: code.trim(),
+    type: "signup",
+  });
+  if (error) {
+    if (/expired/i.test(error.message)) return { ok: false, error: "কোডের মেয়াদ শেষ — নতুন কোড পাঠান।" };
+    return { ok: false, error: "কোড মেলেনি — ইমেইলের কোডটি ঠিকমতো বসান।" };
+  }
+  await client.auth.signOut();
+  return { ok: true };
+}
+
+export async function resendAdminCode(email: string): Promise<{ ok: boolean; error?: string }> {
+  const client = createEphemeralClient();
+  if (!client) return { ok: false, error: "Supabase সংযোগ নেই।" };
+  const { error } = await client.auth.resend({ type: "signup", email: email.trim().toLowerCase() });
+  if (error) {
+    if (/rate|limit/i.test(error.message)) return { ok: false, error: "কিছুক্ষণ পর আবার কোড পাঠান।" };
+    return { ok: false, error: "কোড পাঠানো যায়নি।" };
+  }
+  return { ok: true };
 }

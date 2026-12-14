@@ -69,7 +69,7 @@ export default function Layout() {
                   <NavLink to="/city/annual" className={navCls}><BarChart3 size={16} /> বার্ষিক</NavLink>
                   <NavLink to="/thanas" className={navCls}><Users size={16} /> থানা ব্যবস্থাপনা</NavLink>
                   {superAdmin && (
-                    <NavLink to="/users" className={navCls}><ShieldCheck size={16} /> ব্যবহারকারী</NavLink>
+                    <NavLink to="/settings" className={navCls}><ShieldCheck size={16} /> সেটিংস</NavLink>
                   )}
                 </>
               )}
