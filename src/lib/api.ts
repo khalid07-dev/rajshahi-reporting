@@ -3,6 +3,7 @@
 // SECURITY DEFINER RPC দিয়ে করে (টোকেন দিয়ে যাচাই), যাতে এক থানা অন্য
 // থানার রিপোর্ট কখনো দেখতে না পারে।
 import { createEphemeralClient, supabase } from "./supabase";
+import { setThanas } from "./thanas";
 import type { FieldValue, ReportValues } from "./values";
 import { valuesFromRows, valuesToRows } from "./values";
 
@@ -444,4 +445,45 @@ export async function resendAdminCode(email: string): Promise<{ ok: boolean; err
     return { ok: false, error: "কোড পাঠানো যায়নি।" };
   }
   return { ok: true };
+}
+
+// --- থানা তালিকা হালনাগাদ + নতুন থানা যোগ (সেটিংস) ---
+export async function loadThanaList(): Promise<void> {
+  if (!supabase) return;
+  try {
+    const { data, error } = await supabase.rpc("list_thanas");
+    if (!error && Array.isArray(data) && data.length) {
+      setThanas(data as { code: string; name: string }[]);
+    }
+  } catch {
+    // তালিকা না এলে স্থির তালিকাই থাকে
+  }
+}
+
+export interface AddThanaInput {
+  name: string;
+  amirName?: string;
+  population?: number | null;
+  targetAnnual?: number | null;
+  targetHalfYearly?: number | null;
+  password?: string;
+}
+
+export async function addThana(
+  input: AddThanaInput,
+): Promise<{ ok: boolean; code?: string; password?: string | null; error?: string }> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.rpc("admin_add_thana", {
+    p_name: input.name.trim(),
+    p_amir_name: input.amirName?.trim() || null,
+    p_population: input.population ?? null,
+    p_target_annual: input.targetAnnual ?? null,
+    p_target_half_yearly: input.targetHalfYearly ?? null,
+    p_password: input.password?.trim() || null,
+  });
+  if (error) return { ok: false, error: "থানা যোগ করা যায়নি।" };
+  const row = (data as { ok: boolean; code: string | null; password: string | null; message: string }[])[0];
+  if (!row?.ok) return { ok: false, error: row?.message || "থানা যোগ করা যায়নি।" };
+  await loadThanaList();
+  return { ok: true, code: row.code ?? undefined, password: row.password };
 }

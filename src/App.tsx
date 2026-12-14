@@ -11,7 +11,8 @@ import CityReport from "./pages/CityReport";
 import ThanaManage from "./pages/ThanaManage";
 import UserManage from "./pages/UserManage";
 import PrintReport from "./pages/PrintReport";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { loadThanaList } from "./lib/api";
 
 function Loading() {
   return <p className="flex items-center gap-2 text-slate-500"><Loader2 className="animate-spin" size={18} /> লোড হচ্ছে…</p>;
@@ -54,6 +55,12 @@ function Home() {
 }
 
 export default function App() {
+  // ডেটাবেজের হালনাগাদ থানা তালিকা লোড হলে পুরো অ্যাপ আবার রেন্ডার হয়,
+  // যাতে নতুন থানা লগইন ড্রপডাউনসহ সব জায়গায় দেখা যায়।
+  const [, setThanaTick] = useState(0);
+  useEffect(() => {
+    loadThanaList().then(() => setThanaTick((t) => t + 1));
+  }, []);
   return (
     <AuthProvider>
       <Routes>

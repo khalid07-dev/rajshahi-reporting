@@ -26,6 +26,15 @@ export const THANAS: Thana[] = [
 
 export const THANA_MAP: Record<string, string> = Object.fromEntries(THANAS.map((t) => [t.code, t.name]));
 
+// ডেটাবেজ থেকে আসা হালনাগাদ তালিকা বসানো হয় (নতুন থানা যোগ হলে যাতে
+// লগইন ড্রপডাউন, মহানগরী অন্তর্ভুক্তি ও নাম সব জায়গায় দেখা যায়)।
+export function setThanas(list: Thana[]): void {
+  if (!list.length) return;
+  THANAS.splice(0, THANAS.length, ...list);
+  for (const k of Object.keys(THANA_MAP)) delete THANA_MAP[k];
+  for (const t of list) THANA_MAP[t.code] = t.name;
+}
+
 export function thanaName(code: string): string {
   return THANA_MAP[code] ?? `থানা ${code}`;
 }

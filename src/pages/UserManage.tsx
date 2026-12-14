@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { KeyRound, Loader2, MailCheck, Settings, Trash2, UserPlus } from "lucide-react";
+import { KeyRound, Loader2, MailCheck, MapPin, Settings, Trash2, UserPlus } from "lucide-react";
 import {
+  addThana,
   createAdminAccount,
   listAdminRoles,
   removeAdminRole,
@@ -22,6 +23,15 @@ export default function UserManage() {
   const [pendingRole, setPendingRole] = useState<"super_admin" | "admin">("admin");
   const [code, setCode] = useState("");
   const [verifying, setVerifying] = useState(false);
+  // নতুন থানা
+  const [thanaName, setThanaName] = useState("");
+  const [amirName, setAmirName] = useState("");
+  const [population, setPopulation] = useState("");
+  const [targetAnnual, setTargetAnnual] = useState("");
+  const [targetHalf, setTargetHalf] = useState("");
+  const [thanaPassword, setThanaPassword] = useState("");
+  const [addingThana, setAddingThana] = useState(false);
+  const [newThana, setNewThana] = useState<{ code: string; name: string; password: string | null } | null>(null);
 
   async function load() {
     setLoading(true);
@@ -92,6 +102,43 @@ export default function UserManage() {
       return;
     }
     setMsg(`${pendingEmail} ইমেইলে নতুন কোড পাঠানো হয়েছে।`);
+  }
+
+  async function submitThana(e: React.FormEvent) {
+    e.preventDefault();
+    setMsg("");
+    setErr("");
+    setNewThana(null);
+    const numOrNull = (v: string) => {
+      const n = Number(v.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/[^0-9]/g, ""));
+      return v.trim() === "" || !Number.isFinite(n) ? null : n;
+    };
+    if (thanaPassword && thanaPassword.length < 10) {
+      setErr("থানার পাসওয়ার্ড দিলে কমপক্ষে ১০ অক্ষরের হতে হবে — নয়তো খালি রাখুন, অটো তৈরি হবে।");
+      return;
+    }
+    setAddingThana(true);
+    const res = await addThana({
+      name: thanaName,
+      amirName,
+      population: numOrNull(population),
+      targetAnnual: numOrNull(targetAnnual),
+      targetHalfYearly: numOrNull(targetHalf),
+      password: thanaPassword,
+    });
+    setAddingThana(false);
+    if (!res.ok) {
+      setErr(res.error ?? "থানা যোগ করা যায়নি।");
+      return;
+    }
+    setNewThana({ code: res.code ?? "", name: thanaName.trim(), password: res.password ?? null });
+    setMsg(`নতুন থানা যোগ হয়েছে — কোড ${res.code}। এখন থেকে লগইন তালিকা ও মহানগরী রিপোর্টে এই থানা দেখা যাবে।`);
+    setThanaName("");
+    setAmirName("");
+    setPopulation("");
+    setTargetAnnual("");
+    setTargetHalf("");
+    setThanaPassword("");
   }
 
   async function remove(emailToRemove: string) {
@@ -180,6 +227,58 @@ export default function UserManage() {
           </div>
         </form>
       )}
+
+      <form onSubmit={submitThana} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+        <h2 className="text-[16px] font-bold text-pine-900 flex items-center gap-2">
+          <MapPin size={18} /> থানা যুক্ত করুন
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-[13.5px] font-semibold text-slate-700">থানার নাম</label>
+            <input value={thanaName} onChange={(e) => setThanaName(e.target.value)} required
+              placeholder="যেমন: নতুন থানা" className={inputCls} />
+          </div>
+          <div>
+            <label className="mb-1 block text-[13.5px] font-semibold text-slate-700">আমীরের নাম (ঐচ্ছিক)</label>
+            <input value={amirName} onChange={(e) => setAmirName(e.target.value)} className={inputCls} />
+          </div>
+          <div>
+            <label className="mb-1 block text-[13.5px] font-semibold text-slate-700">জনসংখ্যা (ঐচ্ছিক)</label>
+            <input value={population} onChange={(e) => setPopulation(e.target.value)} inputMode="numeric" className={inputCls} />
+          </div>
+          <div>
+            <label className="mb-1 block text-[13.5px] font-semibold text-slate-700">বার্ষিক টার্গেট (ঐচ্ছিক)</label>
+            <input value={targetAnnual} onChange={(e) => setTargetAnnual(e.target.value)} inputMode="numeric" className={inputCls} />
+          </div>
+          <div>
+            <label className="mb-1 block text-[13.5px] font-semibold text-slate-700">ষান্মাসিক টার্গেট (ঐচ্ছিক)</label>
+            <input value={targetHalf} onChange={(e) => setTargetHalf(e.target.value)} inputMode="numeric" className={inputCls} />
+          </div>
+          <div>
+            <label className="mb-1 block text-[13.5px] font-semibold text-slate-700">লগইন পাসওয়ার্ড (ঐচ্ছিক)</label>
+            <input type="text" value={thanaPassword} onChange={(e) => setThanaPassword(e.target.value)}
+              placeholder="খালি রাখলে অটো তৈরি হবে" autoComplete="off" className={inputCls} />
+          </div>
+        </div>
+        <button disabled={addingThana}
+          className="flex items-center gap-1.5 rounded-lg bg-pine-700 text-white px-5 py-2.5 text-[14.5px] font-bold disabled:opacity-60">
+          <MapPin size={16} /> {addingThana ? "যোগ করা হচ্ছে…" : "থানা যোগ করুন"}
+        </button>
+        <p className="text-[13px] text-slate-500">
+          থানার কোড পরের সিরিয়াল নম্বর হবে। নিজে পাসওয়ার্ড দিলে কমপক্ষে ১০ অক্ষর; খালি রাখলে
+          পাসওয়ার্ড অটো তৈরি হয়ে একবার দেখানো হবে — তখনই লিখে রাখুন।
+        </p>
+        {newThana && (
+          <div className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2.5 text-[14.5px] text-emerald-900">
+            <b>{newThana.name}</b> — থানা কোড: <b>{newThana.code}</b>
+            {newThana.password ? (
+              <> • লগইন পাসওয়ার্ড: <b className="font-mono">{newThana.password}</b> (এখনই লিখে রাখুন, পরে আর দেখা যাবে না)</>
+            ) : (
+              <> • লগইন পাসওয়ার্ড আপনার দেওয়াটাই</>
+            )}
+          </div>
+        )}
+      </form>
 
       <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <h2 className="text-[16px] font-bold text-pine-900 mb-3">বর্তমান অ্যাডমিনরা</h2>
