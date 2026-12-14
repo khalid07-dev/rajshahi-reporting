@@ -124,7 +124,7 @@ export default function PrintReport() {
     setPdfMsg("");
     try {
       const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
-        import("html2canvas"),
+        import("html2canvas-pro"),
         import("jspdf"),
       ]);
       area.classList.add("pdf-capture");
