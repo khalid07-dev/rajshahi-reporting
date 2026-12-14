@@ -136,6 +136,17 @@ export default function PrintReport() {
       const pageW = 210 - margin * 2;
       const pageH = 297 - margin * 2;
       for (let i = 0; i < pages.length; i++) {
+        // লম্বা পেজ হলে ফন্ট সামান্য কমিয়ে পুরো প্রস্থে (ন্যারো মার্জিনে) বসানো হয়,
+        // যাতে কোনো পেজেই পাশের মার্জিন বড় হয়ে না যায়।
+        const el = pages[i];
+        const targetH = (el.offsetWidth * pageH) / pageW;
+        let fit = 1;
+        el.style.setProperty("--pdf-fit", "1");
+        for (let k = 0; k < 6 && el.scrollHeight > targetH && fit > 0.6; k++) {
+          fit *= (targetH / el.scrollHeight) * 0.99;
+          el.style.setProperty("--pdf-fit", String(fit));
+          await new Promise((r) => requestAnimationFrame(r));
+        }
         const canvas = await html2canvas(pages[i], {
           scale: 2.5,
           backgroundColor: "#ffffff",
@@ -158,6 +169,7 @@ export default function PrintReport() {
     } catch {
       setPdfMsg("PDF তৈরি করা যায়নি — প্রিন্ট বোতাম দিয়ে PDF সংরক্ষণ করুন।");
     } finally {
+      area.querySelectorAll<HTMLElement>(".print-page").forEach((el) => el.style.removeProperty("--pdf-fit"));
       area.classList.remove("pdf-capture");
       setDownloading(false);
     }
