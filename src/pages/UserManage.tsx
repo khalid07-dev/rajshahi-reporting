@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { KeyRound, Loader2, MailCheck, MapPin, Settings, Trash2, UserPlus } from "lucide-react";
+import { AlarmClock, KeyRound, Loader2, MailCheck, MapPin, Settings, Trash2, UserPlus } from "lucide-react";
 import {
   addThana,
   createAdminAccount,
+  fetchDeadlineDay,
+  setDeadlineDay,
   listAdminRoles,
   removeAdminRole,
   resendAdminCode,
@@ -23,6 +25,9 @@ export default function UserManage() {
   const [pendingRole, setPendingRole] = useState<"super_admin" | "admin">("admin");
   const [code, setCode] = useState("");
   const [verifying, setVerifying] = useState(false);
+  const [deadlineDay, setDeadlineDayState] = useState(10);
+  const [deadlineMsg, setDeadlineMsg] = useState("");
+  useEffect(() => { fetchDeadlineDay().then(setDeadlineDayState).catch(() => {}); }, []);
   // নতুন থানা
   const [thanaName, setThanaName] = useState("");
   const [amirName, setAmirName] = useState("");
@@ -281,6 +286,27 @@ export default function UserManage() {
       </form>
 
       <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <h2 className="text-[16px] font-bold text-pine-900 mb-3 flex items-center gap-2"><AlarmClock size={18} /> রিপোর্ট জমার শেষ তারিখ</h2>
+        <p className="text-[13.5px] text-slate-500 mb-3">
+          প্রতি মাসের রিপোর্ট পরের মাসের এই তারিখের মধ্যে জমা দিতে হবে। ড্যাশবোর্ডে সবার কাছে
+          বাকি দিনের হিসাব ও সতর্কতা দেখা যাবে।
+        </p>
+        <div className="flex items-center gap-2 mb-8">
+          <select value={deadlineDay} onChange={(e) => setDeadlineDayState(Number(e.target.value))}
+            className="rounded-lg border border-slate-300 px-3 py-2 text-[14.5px] bg-white">
+            {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
+              <option key={d} value={d}>{d} তারিখ</option>
+            ))}
+          </select>
+          <button onClick={async () => {
+              try { await setDeadlineDay(deadlineDay); setDeadlineMsg("শেষ তারিখ সংরক্ষিত হয়েছে।"); }
+              catch { setDeadlineMsg("সংরক্ষণ করা যায়নি।"); }
+            }}
+            className="rounded-lg bg-pine-800 px-4 py-2 text-white font-semibold hover:bg-pine-700">
+            সংরক্ষণ করুন
+          </button>
+          {deadlineMsg && <span className="text-[14px] font-medium text-pine-800">{deadlineMsg}</span>}
+        </div>
         <h2 className="text-[16px] font-bold text-pine-900 mb-3">বর্তমান অ্যাডমিনরা</h2>
         {loading ? (
           <p className="flex items-center gap-2 text-slate-500"><Loader2 className="animate-spin" size={18} /> লোড হচ্ছে…</p>

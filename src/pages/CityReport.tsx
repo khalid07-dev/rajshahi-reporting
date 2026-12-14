@@ -257,6 +257,9 @@ export default function CityReport({ kind }: { kind: CityKind }) {
               <Link to={`/print/city/${year}/${from}/${to}?kind=${kind}&download=1`} className="flex items-center gap-1.5 rounded-lg bg-emerald-600 text-white px-4 py-2 text-[14px] font-semibold">
                 <Download size={15} /> PDF ডাউনলোড
               </Link>
+              <Link to={`/print/city/${year}/${from}/${to}?kind=${kind}&download=excel`} className="flex items-center gap-1.5 rounded-lg bg-teal-700 text-white px-4 py-2 text-[14px] font-semibold">
+                <Download size={15} /> Excel
+              </Link>
             </>
           )}
         </div>

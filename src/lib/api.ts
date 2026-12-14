@@ -487,3 +487,79 @@ export async function addThana(
   await loadThanaList();
   return { ok: true, code: row.code ?? undefined, password: row.password };
 }
+
+// --- নোটিফিকেশন ---
+export interface NotificationRow {
+  id: string;
+  title: string;
+  body: string | null;
+  report_id: string | null;
+  is_read: boolean;
+  created_at: string;
+}
+
+export async function fetchNotifications(thanaToken?: string): Promise<NotificationRow[]> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.rpc("get_notifications", { p_token: thanaToken ?? null });
+  if (error) return [];
+  return (data ?? []) as NotificationRow[];
+}
+
+export async function markNotificationsRead(thanaToken?: string): Promise<void> {
+  const sb = mustSupabase();
+  await sb.rpc("mark_notifications_read", { p_token: thanaToken ?? null });
+}
+
+// --- জমার শেষ তারিখ ---
+export async function fetchDeadlineDay(): Promise<number> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.rpc("get_deadline_day");
+  if (error || typeof data !== "number") return 10;
+  return data;
+}
+
+export async function setDeadlineDay(day: number): Promise<void> {
+  const sb = mustSupabase();
+  const { error } = await sb.from("app_settings")
+    .upsert({ key: "deadline_day", value: day, updated_at: new Date().toISOString() });
+  if (error) throw error;
+}
+
+// --- পরিকল্পনা ---
+export interface PlanRow {
+  id: string;
+  period_kind: "monthly" | "half_yearly" | "annual";
+  year: number;
+  month_from: number;
+  month_to: number;
+  indicator_key: string;
+  indicator_label: string;
+  target_value: number;
+  note: string | null;
+}
+
+export async function fetchPlans(
+  kind: PlanRow["period_kind"], year: number, monthFrom: number,
+): Promise<PlanRow[]> {
+  const sb = mustSupabase();
+  const { data, error } = await sb.from("plans").select("*")
+    .eq("period_kind", kind).eq("year", year).eq("month_from", monthFrom)
+    .order("created_at");
+  if (error) throw error;
+  return (data ?? []) as PlanRow[];
+}
+
+export async function savePlan(plan: Omit<PlanRow, "id">): Promise<void> {
+  const sb = mustSupabase();
+  const { error } = await sb.from("plans").upsert(
+    { ...plan, updated_at: new Date().toISOString() },
+    { onConflict: "period_kind,year,month_from,indicator_key" },
+  );
+  if (error) throw error;
+}
+
+export async function deletePlan(id: string): Promise<void> {
+  const sb = mustSupabase();
+  const { error } = await sb.from("plans").delete().eq("id", id);
+  if (error) throw error;
+}

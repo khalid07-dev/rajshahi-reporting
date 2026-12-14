@@ -6,6 +6,7 @@ import { fetchFieldComments, fetchMyReports, fetchReviews, type FieldCommentRow,
 import { MONTHS_BN, toBn } from "../lib/bn";
 import { StatusBadge } from "../components/Layout";
 import { thanaName } from "../lib/thanas";
+import DeadlineBanner from "../components/DeadlineBanner";
 
 export default function ThanaDashboard() {
   const { user } = useAuth();
@@ -49,6 +50,7 @@ export default function ThanaDashboard() {
 
   return (
     <div className="space-y-5">
+      <DeadlineBanner />
       <div className="rounded-xl bg-gradient-to-r from-pine-900 to-pine-700 text-white p-5">
         <h1 className="text-[22px] font-bold">{thana.name}</h1>
         <p className="text-emerald-100 text-[14px] mt-1">থানা কোড: {thana.code} • মাসিক রিপোর্ট জমা ও যাচাইয়ের অবস্থা এখানে দেখা যাবে।</p>

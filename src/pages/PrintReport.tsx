@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Download, Loader2, Printer } from "lucide-react";
+import { ArrowLeft, Download, FileSpreadsheet, Loader2, Printer } from "lucide-react";
 import { isAdmin, useAuth } from "../lib/auth";
 import { fetchCityAdjustments, fetchCityAggregate, fetchMyReport, fetchReportAdmin, fetchReportValuesAdmin, fetchThanas } from "../lib/api";
 import { applyCityAdjustments, applyPrevPeriod, finalizeAggregatedValues, valuesFromRows } from "../lib/values";
@@ -8,6 +8,7 @@ import type { ReportValues } from "../lib/values";
 import { MONTHS_BN, periodLabelBn, toBn } from "../lib/bn";
 import ReportDocument from "../components/ReportDocument";
 import { thanaName } from "../lib/thanas";
+import { downloadExcel } from "../lib/excel";
 
 const PAGE_STEPS: number[][] = [[1], [2], [3], [4], [5], [6], [7], [8]];
 
@@ -175,11 +176,24 @@ export default function PrintReport() {
     }
   }
 
+  async function handleExcel() {
+    try {
+      await downloadExcel(values, `${meta.orgName} — ${meta.periodText} ${meta.yearNum}`,
+        `report-${meta.yearNum}-${meta.monthNum}.xlsx`);
+      setPdfMsg("Excel ফাইল ডাউনলোড হয়ে গেছে।");
+    } catch {
+      setPdfMsg("Excel তৈরি করা যায়নি।");
+    }
+  }
+
   const autoDownloaded = useRef(false);
   useEffect(() => {
-    if (!loading && !error && search.get("download") === "1" && !autoDownloaded.current) {
+    if (!loading && !error && search.get("download") && !autoDownloaded.current) {
       autoDownloaded.current = true;
-      const t = setTimeout(() => { void downloadPdf(); }, 600);
+      const t = setTimeout(() => {
+        if (search.get("download") === "excel") void handleExcel();
+        else void downloadPdf();
+      }, 600);
       return () => clearTimeout(t);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -207,6 +221,9 @@ export default function PrintReport() {
         <button onClick={downloadPdf} disabled={downloading} className="flex items-center gap-1.5 rounded-lg bg-emerald-600 text-white px-5 py-2 text-[14.5px] font-bold disabled:opacity-60">
           {downloading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
           {downloading ? "PDF তৈরি হচ্ছে…" : "PDF ডাউনলোড"}
+        </button>
+        <button onClick={handleExcel} className="flex items-center gap-1.5 rounded-lg bg-teal-700 text-white px-5 py-2 text-[14.5px] font-bold">
+          <FileSpreadsheet size={16} /> Excel ডাউনলোড
         </button>
         <p className="text-[13.5px] text-slate-600">
           PDF হবে <b>A4</b> সাইজের, ন্যারো মার্জিনে পুরো পেজ জুড়ে — মোট ৮ পেজ, এপিঠ-ওপিঠ ছাপালে ৪টি A4 কাগজ লাগবে।

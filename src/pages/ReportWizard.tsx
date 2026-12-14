@@ -71,9 +71,28 @@ export default function ReportWizard() {
         .catch(() => setNotice("রিপোর্ট লোড করা যায়নি।"))
         .finally(() => setLoading(false));
     } else {
-      // নতুন রিপোর্ট: হেডার মেটা ডিফল্ট
+      // নতুন রিপোর্ট: আগের রিপোর্ট থেকে স্থির তথ্য (আমীর, জনসংখ্যা, টার্গেট, স্বাক্ষর) অটো-ভরা
       setMeta((m) => ({ ...m, year, period_label: MONTHS_BN[month - 1] }));
-      setLoading(false);
+      fetchMyReports(thana.token)
+        .then((reports) => {
+          const prev = [...reports]
+            .filter((r) => r.year < year || (r.year === year && r.month < month))
+            .sort((a, b) => b.year - a.year || b.month - a.month)[0]
+            ?? [...reports].sort((a, b) => b.year - a.year || b.month - a.month)[0];
+          if (prev) {
+            setMeta((m) => ({
+              ...m,
+              amir_name: m.amir_name || prev.amir_name || "",
+              population: m.population ?? prev.population,
+              target_annual: m.target_annual ?? prev.target_annual,
+              target_half_yearly: m.target_half_yearly ?? prev.target_half_yearly,
+              signature_name: m.signature_name || prev.signature_name || "",
+            }));
+            setNotice("আগের রিপোর্ট থেকে আমীরের নাম, জনসংখ্যা ও টার্গেট অটো-ভরা হয়েছে — বদলে থাকলে ঠিক করে নিন।");
+          }
+        })
+        .catch(() => undefined)
+        .finally(() => setLoading(false));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, thana?.code]);

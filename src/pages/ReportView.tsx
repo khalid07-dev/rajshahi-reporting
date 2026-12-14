@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { CheckCircle2, Clock, Loader2, MessageSquarePlus, Download, Printer, RotateCcw } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock, Loader2, MessageSquarePlus, Download, Printer, RotateCcw } from "lucide-react";
 import { isAdmin, useAuth } from "../lib/auth";
 import {
-  adminReview, fetchFieldComments, fetchMyReport, fetchReportAdmin, fetchReportValuesAdmin, fetchReviews,
+  adminReview, fetchFieldComments, fetchMyReport, fetchReportAdmin, fetchReportsAdmin, fetchReportValuesAdmin, fetchReviews,
   type FieldCommentRow, type ReportRow, type ReviewRow,
 } from "../lib/api";
-import type { ReportValues } from "../lib/values";
+import { cellTotal, type ReportValues } from "../lib/values";
+import { CELL_MAP } from "../lib/fields";
 import { MONTHS_BN, toBn } from "../lib/bn";
 import { INPUT_CELLS } from "../lib/fields";
 import ReportDocument from "../components/ReportDocument";
@@ -29,6 +30,7 @@ export default function ReportView() {
   const [fieldNote, setFieldNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [doneMsg, setDoneMsg] = useState("");
+  const [warnings, setWarnings] = useState<{ label: string; prev: number; curr: number }[]>([]);
 
   const admin = isAdmin(user);
   const thana = user?.kind === "thana" ? user : null;
@@ -45,7 +47,29 @@ export default function ReportView() {
             const r = await fetchReportAdmin(id);
             if (!r) { setError("রিপোর্ট পাওয়া যায়নি।"); return; }
             setReport(r);
-            setValues(await fetchReportValuesAdmin(id));
+            const vals = await fetchReportValuesAdmin(id);
+            setValues(vals);
+            // অস্বাভাবিক পরিবর্তনের সতর্কতা: আগের মাসের তুলনায় বড় লাফ
+            try {
+              const pm = r.month === 1 ? 12 : r.month - 1;
+              const py = r.month === 1 ? r.year - 1 : r.year;
+              const prevReports = await fetchReportsAdmin({ year: py, month: pm, thana_code: r.thana_code });
+              const prev = prevReports.find((x) => x.status === "approved") ?? prevReports[0];
+              if (prev) {
+                const prevVals = await fetchReportValuesAdmin(prev.id);
+                const w: { label: string; prev: number; curr: number }[] = [];
+                for (const key of Object.keys(vals)) {
+                  const curr = cellTotal(vals[key]);
+                  const before = cellTotal(prevVals[key]);
+                  if (curr === null || before === null || before === 0) continue;
+                  const diff = Math.abs(curr - before);
+                  if (diff >= 20 && diff / before >= 0.5) {
+                    w.push({ label: CELL_MAP[key]?.label ?? key, prev: before, curr });
+                  }
+                }
+                setWarnings(w.sort((a, b) => Math.abs(b.curr - b.prev) - Math.abs(a.curr - a.prev)).slice(0, 15));
+              }
+            } catch { /* সতর্কতা না এলেও রিপোর্ট দেখাবে */ }
           } else if (thana) {
             const res = await fetchMyReport(thana.token, id);
             if (!res) { setError("রিপোর্ট পাওয়া যায়নি।"); return; }
@@ -129,6 +153,9 @@ export default function ReportView() {
           <Link to={`/print/report/${report.id}?download=1`} className="flex items-center gap-1.5 rounded-lg bg-emerald-600 text-white px-4 py-2 text-[14px] font-semibold">
             <Download size={15} /> PDF ডাউনলোড
           </Link>
+              <Link to={`/print/report/${report.id}?download=excel`} className="flex items-center gap-1.5 rounded-lg bg-teal-700 text-white px-4 py-2 text-[14px] font-semibold">
+            <Download size={15} /> Excel
+          </Link>
           {(report.status === "draft" || report.status === "needs_revision") && thana && (
             <Link to={`/reports/${report.id}/edit`} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-[14px] font-semibold">সম্পাদনা করুন</Link>
           )}
@@ -136,6 +163,22 @@ export default function ReportView() {
       </div>
 
       {doneMsg && <p className="rounded-lg bg-emerald-50 border border-emerald-300 px-3 py-2 text-[14px] text-emerald-800">{doneMsg}</p>}
+
+      {admin && warnings.length > 0 && (
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4">
+          <h2 className="text-[15px] font-bold text-amber-900 flex items-center gap-2">
+            <AlertTriangle size={17} /> অস্বাভাবিক পরিবর্তন — যাচাইয়ে খেয়াল করুন
+          </h2>
+          <p className="text-[13.5px] text-amber-800 mt-1">
+            আগের মাসের তুলনায় নিচের ঘরগুলোর সংখ্যা অনেক বদলেছে। ভুল এন্ট্রি কিনা যাচাই করে অনুমোদন দিন।
+          </p>
+          <ul className="mt-2 space-y-1 text-[14px] text-amber-900">
+            {warnings.map((w, i) => (
+              <li key={i}>• {w.label}: আগের মাস {toBn(w.prev)} → এই মাস <b>{toBn(w.curr)}</b></li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* যাচাই ইতিহাস */}
       {reviews.length > 0 && (

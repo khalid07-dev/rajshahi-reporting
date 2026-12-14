@@ -5,6 +5,7 @@ import { fetchReportsAdmin, type ReportRow } from "../lib/api";
 import { MONTHS_BN, toBn } from "../lib/bn";
 import { THANAS } from "../lib/thanas";
 import { StatusBadge } from "../components/Layout";
+import DeadlineBanner from "../components/DeadlineBanner";
 
 const STATUS_ORDER = ["approved", "submitted", "under_review", "needs_revision", "draft"];
 
@@ -52,6 +53,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-5">
+      <DeadlineBanner pendingCount={counts.missing + counts.submitted} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[22px] font-bold text-pine-950">অ্যাডমিন ড্যাশবোর্ড</h1>
         <div className="flex gap-2">

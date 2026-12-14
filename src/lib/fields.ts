@@ -975,13 +975,13 @@ const STEP_8: StepDef = {
 export const STEPS: StepDef[] = [STEP_1, STEP_2, STEP_3, STEP_4, STEP_5, STEP_6, STEP_7, STEP_8];
 
 // --- রেজিস্ট্রি থেকে তৈরি সূচি ---
-export interface FlatCell extends CellDef { step: number; section: string; table: string | undefined; }
+export interface FlatCell extends CellDef { step: number; section: string; table: string | undefined; label: string; }
 export const ALL_CELLS: FlatCell[] = [];
 for (const step of STEPS) {
   for (const sec of step.sections) {
     for (const t of sec.tables) {
       for (const r of t.rows) {
-        for (const c of r.cells) ALL_CELLS.push({ ...c, step: step.n, section: sec.title, table: t.title });
+        for (const c of r.cells) ALL_CELLS.push({ ...c, step: step.n, section: sec.title, table: t.title, label: r.label });
       }
     }
   }
