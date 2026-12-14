@@ -14,6 +14,7 @@ import PrintReport from "./pages/PrintReport";
 import Plan from "./pages/Plan";
 import Statistics from "./pages/Statistics";
 import Activity from "./pages/Activity";
+import Ranking from "./pages/Ranking";
 import { useEffect, useState, type ReactNode } from "react";
 import { loadThanaList } from "./lib/api";
 
@@ -81,6 +82,7 @@ export default function App() {
           <Route path="/plan" element={<RequireAdmin><Plan /></RequireAdmin>} />
           <Route path="/statistics" element={<RequireAdmin><Statistics /></RequireAdmin>} />
           <Route path="/activity" element={<RequireAdmin><Activity /></RequireAdmin>} />
+          <Route path="/ranking" element={<RequireAdmin><Ranking /></RequireAdmin>} />
           <Route path="/settings" element={<RequireSuperAdmin><UserManage /></RequireSuperAdmin>} />
           <Route path="/users" element={<Navigate to="/settings" replace />} />
           <Route path="/print/report/:id" element={<RequireAuth><PrintReport /></RequireAuth>} />

@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import { BarChart3, Bell, ClipboardList, FileText, History, Home, LogOut, PieChart, ShieldCheck, Users } from "lucide-react";
+import { BarChart3, Bell, ClipboardList, FileText, History, Home, LogOut, PieChart, ShieldCheck, Trophy, Users } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { fetchNotifications, markNotificationsRead, type NotificationRow } from "../lib/api";
 import { formatDateBn, toBn } from "../lib/bn";
@@ -73,6 +73,7 @@ export default function Layout() {
                   <NavLink to="/city/annual" className={navCls}><BarChart3 size={16} /> বার্ষিক</NavLink>
                   <NavLink to="/plan" className={navCls}><ClipboardList size={16} /> পরিকল্পনা</NavLink>
                   <NavLink to="/statistics" className={navCls}><PieChart size={16} /> পরিসংখ্যান</NavLink>
+                  <NavLink to="/ranking" className={navCls}><Trophy size={16} /> র‍্যাংকিং</NavLink>
                   <NavLink to="/thanas" className={navCls}><Users size={16} /> থানা ব্যবস্থাপনা</NavLink>
                   <NavLink to="/activity" className={navCls}><History size={16} /> কার্যক্রম</NavLink>
                   {superAdmin && (
