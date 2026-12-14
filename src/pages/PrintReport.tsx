@@ -188,7 +188,7 @@ export default function PrintReport() {
         </button>
         <p className="text-[13.5px] text-slate-600">
           PDF হবে <b>A4</b> সাইজের, ন্যারো মার্জিনে পুরো পেজ জুড়ে — মোট ৮ পেজ, এপিঠ-ওপিঠ ছাপালে ৪টি A4 কাগজ লাগবে।
-          প্রিন্ট করলে ডায়ালগে Paper size: <b>A4</b>, Margins: <b>Narrow</b> রাখুন।
+          প্রিন্ট করলে ডায়ালগে Paper size: <b>A4</b>, Margins: <b>Default</b> রাখুন।
         </p>
         {pdfMsg && <p className="w-full text-[13.5px] font-semibold text-emerald-800">{pdfMsg}</p>}
       </div>

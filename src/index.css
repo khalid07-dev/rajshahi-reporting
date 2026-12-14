@@ -41,14 +41,14 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 /* ---------- প্রিন্ট (A4, ৮ পেজ — মূল রিপোর্টের ৮ পেজ, এপিঠ-ওপিঠে ৪ কাগজ) ---------- */
 @media print {
-  @page { size: A4; margin: 8mm 7mm; }
+  @page { size: A4; margin: 12mm 10mm; }
   html, body { background: #fff !important; overflow: visible !important; }
   body { font-size: 8pt; line-height: 1.2; color: #000; }
   .no-print { display: none !important; }
   .print-area { display: block !important; }
   .print-page { page-break-after: always; }
   .print-page:last-child { page-break-after: auto; }
-  .print-table { width: 100%; border-collapse: collapse; font-size: 7.5pt; }
+  .print-table { width: 100%; border-collapse: collapse; font-size: 7pt; }
   .print-table th, .print-table td { border: 0.6pt solid #444; padding: 0.8pt 2.5pt; text-align: center; vertical-align: middle; line-height: 1.12; }
   .print-table td.lbl, .print-table th.lbl { text-align: left; }
   .print-table th { background: #e8e8e8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: 700; }
