@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Download, Loader2, Printer } from "lucide-react";
 import { isAdmin, useAuth } from "../lib/auth";
@@ -162,6 +162,16 @@ export default function PrintReport() {
       setDownloading(false);
     }
   }
+
+  const autoDownloaded = useRef(false);
+  useEffect(() => {
+    if (!loading && !error && search.get("download") === "1" && !autoDownloaded.current) {
+      autoDownloaded.current = true;
+      const t = setTimeout(() => { void downloadPdf(); }, 600);
+      return () => clearTimeout(t);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, error]);
 
   const footerLeft = useMemo(
     () => `${meta.periodText}, ${toBn(meta.yearNum)} • ${meta.orgName}`,

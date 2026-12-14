@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { CalendarPlus, Eye, FileText, Loader2, Pencil, Printer } from "lucide-react";
+import { CalendarPlus, Download, Eye, FileText, Loader2, Pencil, Printer } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { fetchFieldComments, fetchMyReports, fetchReviews, type FieldCommentRow, type ReportRow, type ReviewRow } from "../lib/api";
 import { MONTHS_BN, toBn } from "../lib/bn";
@@ -83,7 +83,10 @@ export default function ThanaDashboard() {
               </Link>
             )}
             <Link to={`/print/report/${current.id}`} className="flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-[14px] font-semibold text-slate-700">
-              <Printer size={15} /> PDF / প্রিন্ট
+              <Printer size={15} /> প্রিন্ট
+            </Link>
+            <Link to={`/print/report/${current.id}?download=1`} className="flex items-center gap-1.5 rounded-lg bg-emerald-600 text-white px-4 py-2 text-[14px] font-semibold">
+              <Download size={15} /> PDF ডাউনলোড
             </Link>
             {current.status === "needs_revision" && (
               <button onClick={() => loadComments(current.id)} className="text-[13.5px] font-semibold text-red-700 underline">অ্যাডমিনের মন্তব্য দেখুন</button>

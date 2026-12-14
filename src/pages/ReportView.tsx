@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { CheckCircle2, Clock, Loader2, MessageSquarePlus, Printer, RotateCcw } from "lucide-react";
+import { CheckCircle2, Clock, Loader2, MessageSquarePlus, Download, Printer, RotateCcw } from "lucide-react";
 import { isAdmin, useAuth } from "../lib/auth";
 import {
   adminReview, fetchFieldComments, fetchMyReport, fetchReportAdmin, fetchReportValuesAdmin, fetchReviews,
@@ -124,7 +124,10 @@ export default function ReportView() {
         </div>
         <div className="flex gap-2">
           <Link to={`/print/report/${report.id}`} className="flex items-center gap-1.5 rounded-lg bg-pine-700 text-white px-4 py-2 text-[14px] font-semibold">
-            <Printer size={15} /> PDF / প্রিন্ট (A4, ৮ পেজ)
+            <Printer size={15} /> প্রিন্ট
+          </Link>
+          <Link to={`/print/report/${report.id}?download=1`} className="flex items-center gap-1.5 rounded-lg bg-emerald-600 text-white px-4 py-2 text-[14px] font-semibold">
+            <Download size={15} /> PDF ডাউনলোড
           </Link>
           {(report.status === "draft" || report.status === "needs_revision") && thana && (
             <Link to={`/reports/${report.id}/edit`} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-[14px] font-semibold">সম্পাদনা করুন</Link>

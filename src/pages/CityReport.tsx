@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Loader2, Pencil, Printer, Save, X } from "lucide-react";
+import { Download, Loader2, Pencil, Printer, Save, X } from "lucide-react";
 import { isAdmin, useAuth } from "../lib/auth";
 import { deleteCityAdjustment, fetchCityAdjustments, fetchCityAggregate, fetchThanaCityInclusion, fetchThanas, saveCityAdjustment, type CityAdjustment, type CityAggregate, type ThanaRow } from "../lib/api";
 import { applyCityAdjustments, applyPrevPeriod, finalizeAggregatedValues, isEmptyValue, valuesFromRows } from "../lib/values";
@@ -250,9 +250,14 @@ export default function CityReport({ kind }: { kind: CityKind }) {
             </button>
           )}
           {admin && (
-            <Link to={`/print/city/${year}/${from}/${to}?kind=${kind}`} className="flex items-center gap-1.5 rounded-lg bg-pine-700 text-white px-4 py-2 text-[14px] font-semibold">
-              <Printer size={15} /> PDF / প্রিন্ট
-            </Link>
+            <>
+              <Link to={`/print/city/${year}/${from}/${to}?kind=${kind}`} className="flex items-center gap-1.5 rounded-lg bg-pine-700 text-white px-4 py-2 text-[14px] font-semibold">
+                <Printer size={15} /> প্রিন্ট
+              </Link>
+              <Link to={`/print/city/${year}/${from}/${to}?kind=${kind}&download=1`} className="flex items-center gap-1.5 rounded-lg bg-emerald-600 text-white px-4 py-2 text-[14px] font-semibold">
+                <Download size={15} /> PDF ডাউনলোড
+              </Link>
+            </>
           )}
         </div>
       </div>
